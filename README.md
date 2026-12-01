@@ -42,9 +42,9 @@ Implante o projeto da pasta `Backend` em um serviço com Java 25 ou Docker. O [D
 - `DB_URL`, `DB_USERNAME` e `DB_PASSWORD` para o PostgreSQL
 - `CONTIA_JWT_SECRET` com pelo menos 32 caracteres aleatórios
 
-O serviço lê a porta atribuída pelo provedor por meio de `PORT` (padrão `8080`). O exemplo das variáveis de banco está em `Backend/.env.example`; o Spring Boot não carrega arquivos `.env` automaticamente. Não salve credenciais em arquivos versionados.
+O serviço lê a porta atribuída pelo provedor por meio de `PORT` (padrão `8080`). O exemplo das variáveis de banco está em `Backend/.env.example`; localmente, a aplicação carrega opcionalmente `Backend/.env` quando iniciada com `Backend` como diretório de trabalho. Na hospedagem, configure as variáveis diretamente no provedor. Não salve credenciais em arquivos versionados.
 
-O perfil `neon`, em `Backend/src/main/resources/application-neon.properties`, exige um schema já criado e usa `spring.jpa.hibernate.ddl-auto=validate`; a aplicação não executa migrações automaticamente. Os scripts SQL disponíveis estão em `Backend/db/migrations`.
+O perfil `neon`, em `Backend/src/main/resources/application-neon.properties`, exige um schema já criado e usa `spring.jpa.hibernate.ddl-auto=validate`; a aplicação não executa migrações automaticamente. O backend carrega opcionalmente `Backend/.env` quando iniciado com `Backend` como diretório de trabalho. Os scripts SQL disponíveis estão em `Backend/db/migrations`.
 
 ### Recuperação de senha
 
@@ -52,4 +52,4 @@ Antes de publicar a funcionalidade, aplique `Backend/db/migrations/2026-12-01_pa
 
 No backend e no projeto Frontend/Vercel, configure o mesmo segredo aleatório de pelo menos 32 caracteres em `CONTIA_INTERNAL_API_SECRET`. No projeto Frontend/Vercel, configure também `CONTIA_FRONTEND_URL` com a URL pública do app e as credenciais SMTP `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` e `SMTP_FROM`. Não use o prefixo `VITE_` nessas variáveis: elas são segredos usados apenas no servidor. O `BACKEND_URL` existente continua sendo necessário.
 
-Para desenvolvimento local, configure essas variáveis no `Frontend/.env.local` (o modelo está em `Frontend/.env.example`) e exporte o mesmo `CONTIA_INTERNAL_API_SECRET` no terminal que inicia o backend. O link enviado expira em 30 minutos e pode ser usado uma única vez.
+Para desenvolvimento local, configure as variáveis SMTP e a URL no `Frontend/.env` ou `Frontend/.env.local` (o modelo está em `Frontend/.env.example`). Defina o mesmo `CONTIA_INTERNAL_API_SECRET` em ambos os arquivos `.env`. Para Gmail, crie uma Senha de app com a verificação em duas etapas ativada e coloque-a em `SMTP_PASS`; não use a senha normal da conta. O link enviado expira em 30 minutos e pode ser usado uma única vez.

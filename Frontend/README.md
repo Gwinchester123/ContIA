@@ -37,7 +37,7 @@ O arquivo `.env.local` é local e não deve ser versionado. Essa variável é us
 
 ## Recuperação de senha
 
-O endpoint Node que envia os e-mails usa Nodemailer. Para testar localmente, preencha no `.env.local` as variáveis SMTP, `BACKEND_URL`, `CONTIA_FRONTEND_URL` e `CONTIA_INTERNAL_API_SECRET` mostradas em `.env.example`. Configure o mesmo segredo aleatório de pelo menos 32 caracteres em `CONTIA_INTERNAL_API_SECRET` no ambiente do backend. Aplique também a migration `Backend/db/migrations/2026-12-01_password_reset_tokens.sql` no banco.
+O endpoint Node que envia os e-mails usa Nodemailer. Para testar localmente, preencha em `.env` ou `.env.local` as variáveis SMTP, `BACKEND_URL`, `CONTIA_FRONTEND_URL` e `CONTIA_INTERNAL_API_SECRET` mostradas em `.env.example`. Configure o mesmo segredo aleatório de pelo menos 32 caracteres em `Backend/.env`. No Gmail, use uma Senha de app em `SMTP_PASS`, não a senha normal. Aplique também a migration `Backend/db/migrations/2026-12-01_password_reset_tokens.sql` no banco.
 
 No Vercel, configure essas mesmas variáveis no projeto Frontend, incluindo as credenciais SMTP e a URL pública em `CONTIA_FRONTEND_URL`; `BACKEND_URL` já é utilizado pelo proxy. O segredo interno deve corresponder ao valor configurado no backend. Nunca exponha essas variáveis com o prefixo `VITE_`.
 
