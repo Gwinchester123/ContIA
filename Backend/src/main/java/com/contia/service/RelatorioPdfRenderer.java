@@ -144,7 +144,7 @@ final class RelatorioPdfRenderer {
         PdfPCell cell = new PdfPCell();
         cell.setBorderColor(BORDER);
         cell.setBorderWidth(.6f);
-        cell.setPadding(8);
+        cell.setPadding(5);
         cell.addElement(new Paragraph(rotulo, fonte(7, Font.BOLD, MUTED)));
         cell.addElement(new Paragraph(valor == null ? "—" : valor, fonte(9, Font.BOLD, TEXT)));
         return cell;
