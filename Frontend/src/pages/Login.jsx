@@ -54,6 +54,7 @@ export default function Login() {
           <p>Acesse o financeiro do seu negócio.</p>
           <label>E-mail ou usuário<input type="text" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="voce@email.com" required /></label>
           <label>Senha<div className="login-password-wrap"><input type={mostrarSenha ? "text" : "password"} autoComplete="current-password" value={senha} onChange={(event) => setSenha(event.target.value)} placeholder="Sua senha" required /><PasswordVisibilityButton visible={mostrarSenha} onToggle={() => setMostrarSenha((atual) => !atual)} /></div></label>
+          <div className="auth-links login-recovery-link"><Link to="/recuperar-senha">Esqueceu sua senha?</Link></div>
           {erro && <p className="auth-error" role="alert">{erro}</p>}
           {mensagem && <p className="profile-success" role="status">{mensagem}</p>}
           <button className="primary-button" type="submit" disabled={carregando}>{carregando ? "Entrando..." : "Entrar"}</button>

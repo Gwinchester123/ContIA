@@ -873,6 +873,15 @@ td:first-child {
   font-size: 13px;
 }
 
+.auth-success {
+  color: #2f715d;
+  font-size: 13px;
+}
+
+.login-recovery-link {
+  text-align: right;
+}
+
 .login-profile-choice {
   display: grid;
   grid-template-columns: 1fr 1fr;

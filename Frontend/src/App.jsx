@@ -10,6 +10,7 @@ const Vendas = lazy(() => import("./pages/Vendas"));
 const Despesas = lazy(() => import("./pages/Despesas"));
 const InteligenciaFinanceira = lazy(() => import("./pages/InteligenciaFinanceira"));
 const Login = lazy(() => import("./pages/Login"));
+const RecuperarSenha = lazy(() => import("./pages/RecuperarSenha"));
 const Cadastro = lazy(() => import("./pages/Cadastro"));
 const CadastroEstabelecimento = lazy(() => import("./pages/CadastroEstabelecimento"));
 const MeuPerfil = lazy(() => import("./pages/MeuPerfil"));
@@ -193,6 +194,8 @@ function App() {
         <Routes>
           <Route path="/" element={<Login />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/recuperar-senha" element={<RecuperarSenha />} />
+          <Route path="/redefinir-senha" element={<RecuperarSenha />} />
           <Route path="/cadastro" element={<Cadastro />} />
           <Route
             path="/cadastro-estabelecimento"

@@ -1,5 +1,6 @@
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
+import nodemailer from "nodemailer";
 
 const hopByHopHeaders = new Set([
   "connection",
@@ -47,6 +48,198 @@ function getRequestBody(req) {
   return Readable.toWeb(req);
 }
 
+function sendResponse(res, status, payload) {
+  res.statusCode = status;
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.end(JSON.stringify(payload));
+}
+
+async function readJsonBody(req) {
+  if (req.body !== undefined) {
+    if (typeof req.body === "string" || Buffer.isBuffer(req.body)) {
+      return JSON.parse(req.body.toString());
+    }
+    if (req.body && typeof req.body === "object") return req.body;
+  }
+
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > 4096) throw new RangeError("Request body is too large.");
+    chunks.push(chunk);
+  }
+  return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+}
+
+function getMailTransport(configuration) {
+  const host = configuration.SMTP_HOST?.trim();
+  const port = Number(configuration.SMTP_PORT || 587);
+  const user = configuration.SMTP_USER?.trim();
+  const pass = configuration.SMTP_PASS;
+  const from = configuration.SMTP_FROM?.trim();
+  const frontendUrl = configuration.CONTIA_FRONTEND_URL?.trim();
+
+  if (!host || !Number.isInteger(port) || port < 1 || port > 65535 || !user || !pass || !from) {
+    throw new Error("SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS and SMTP_FROM must be configured.");
+  }
+  if (!frontendUrl) throw new Error("CONTIA_FRONTEND_URL must be configured.");
+
+  const resetUrl = new URL("/redefinir-senha", frontendUrl);
+  if (!["http:", "https:"].includes(resetUrl.protocol) || resetUrl.username || resetUrl.password) {
+    throw new Error("CONTIA_FRONTEND_URL must be an HTTP(S) URL.");
+  }
+
+  return {
+    transporter: nodemailer.createTransport({
+      host,
+      port,
+      secure: configuration.SMTP_SECURE === "true" || port === 465,
+      auth: { user, pass },
+    }),
+    from,
+    resetUrl,
+  };
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  })[character]);
+}
+
+async function handlePasswordReset(req, res, configuration, backendOrigin) {
+  if ((req.method || "GET").toUpperCase() !== "POST") {
+    res.setHeader("Allow", "POST");
+    sendJson(res, 405, "Método não permitido.");
+    return;
+  }
+
+  const internalSecret = configuration.CONTIA_INTERNAL_API_SECRET?.trim();
+  if (!internalSecret || internalSecret.length < 32) {
+    console.error("Password recovery is unavailable: CONTIA_INTERNAL_API_SECRET must contain at least 32 characters.");
+    sendJson(res, 503, "A recuperação de senha está indisponível no momento.");
+    return;
+  }
+
+  let body;
+  try {
+    body = await readJsonBody(req);
+  } catch (error) {
+    if (error instanceof RangeError || error instanceof SyntaxError) {
+      sendJson(res, 400, "Requisição inválida.");
+      return;
+    }
+    throw error;
+  }
+
+  if (body?.action !== "request" && body?.action !== "reset") {
+    sendJson(res, 400, "Ação de recuperação inválida.");
+    return;
+  }
+
+  if (body.action === "request") {
+    if (typeof body.email !== "string" || body.email.trim().length > 254) {
+      sendJson(res, 400, "Informe um e-mail válido.");
+      return;
+    }
+    let mail;
+    try {
+      mail = getMailTransport(configuration);
+    } catch (error) {
+      console.error("Password recovery mail configuration is invalid:", error);
+      sendJson(res, 503, "O envio de e-mails de recuperação não está configurado.");
+      return;
+    }
+
+    let upstream;
+    try {
+      upstream = await fetch(new URL("/api/internal/password-reset/request", backendOrigin), {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Internal-Api-Secret": internalSecret,
+        },
+        body: JSON.stringify({ email: body.email }),
+      });
+    } catch (error) {
+      console.error("Backend password recovery request failed:", error);
+      sendJson(res, 502, "Não foi possível solicitar a recuperação de senha.");
+      return;
+    }
+    if (upstream.status === 204) {
+      sendResponse(res, 200, { message: "Se o e-mail estiver cadastrado, você receberá as instruções de recuperação." });
+      return;
+    }
+    if (!upstream.ok) {
+      console.error("Backend password recovery request failed:", upstream.status);
+      sendJson(res, 502, "Não foi possível solicitar a recuperação de senha.");
+      return;
+    }
+
+    const recovery = await upstream.json();
+    mail.resetUrl.searchParams.set("token", recovery.token);
+    const escapedName = escapeHtml(recovery.name);
+    try {
+      await mail.transporter.sendMail({
+        from: mail.from,
+        to: recovery.email,
+        subject: "Recuperação de senha do ContIA",
+        text: `Olá, ${recovery.name}.\n\nPara criar uma nova senha, acesse: ${mail.resetUrl.href}\n\nO link expira em 30 minutos e só pode ser usado uma vez. Se você não solicitou a recuperação, ignore este e-mail.`,
+        html: `<p>Olá, ${escapedName}.</p><p>Para criar uma nova senha, <a href="${escapeHtml(mail.resetUrl.href)}">acesse este link</a>.</p><p>O link expira em 30 minutos e só pode ser usado uma vez. Se você não solicitou a recuperação, ignore este e-mail.</p>`,
+      });
+    } catch (error) {
+      console.error("Password recovery email could not be sent:", error);
+      sendJson(res, 503, "Não foi possível enviar o e-mail de recuperação. Tente novamente mais tarde.");
+      return;
+    } finally {
+      mail.transporter.close();
+    }
+    sendResponse(res, 200, { message: "Se o e-mail estiver cadastrado, você receberá as instruções de recuperação." });
+    return;
+  }
+
+  if (
+    typeof body.token !== "string" ||
+    typeof body.password !== "string" ||
+    body.token.length > 200 ||
+    body.password.length > 100
+  ) {
+    sendJson(res, 400, "Token ou senha inválidos.");
+    return;
+  }
+
+  let upstream;
+  try {
+    upstream = await fetch(new URL("/api/internal/password-reset/confirm", backendOrigin), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Internal-Api-Secret": internalSecret,
+      },
+      body: JSON.stringify({ token: body.token, password: body.password }),
+    });
+  } catch (error) {
+    console.error("Backend password reset failed:", error);
+    sendJson(res, 502, "Não foi possível redefinir a senha.");
+    return;
+  }
+  if (upstream.status === 204) {
+    sendResponse(res, 200, { message: "Senha redefinida com sucesso." });
+    return;
+  }
+  if (upstream.status === 400) {
+    sendJson(res, 400, "O link de recuperação é inválido ou expirou, ou a senha não atende aos requisitos.");
+    return;
+  }
+  console.error("Backend password reset failed:", upstream.status);
+  sendJson(res, 502, "Não foi possível redefinir a senha.");
+}
+
 export function getProxyTargetUrl(requestUrl, backendOrigin) {
   const incomingUrl = new URL(requestUrl, backendOrigin);
   const proxyPath = incomingUrl.searchParams.get("_proxyPath");
@@ -67,8 +260,8 @@ export function getProxyTargetUrl(requestUrl, backendOrigin) {
   return targetUrl;
 }
 
-export default async function handler(req, res) {
-  const backendUrl = process.env.BACKEND_URL?.trim();
+export default async function handler(req, res, configuration = process.env) {
+  const backendUrl = configuration.BACKEND_URL?.trim();
   if (!backendUrl) {
     sendJson(res, 503, "Backend proxy is not configured. Set BACKEND_URL.");
     return;
@@ -90,6 +283,10 @@ export default async function handler(req, res) {
   );
   if (!targetUrl) {
     sendJson(res, 404, "Not found.");
+    return;
+  }
+  if (targetUrl.pathname === "/api/password-reset") {
+    await handlePasswordReset(req, res, configuration, backendOrigin);
     return;
   }
 

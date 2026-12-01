@@ -29,6 +29,7 @@ public class ConfiguracaoSeguranca {
                         .requestMatchers(HttpMethod.GET, "/api/proprietarios/me").hasRole("PROPRIETARIO")
                         .requestMatchers(HttpMethod.PUT, "/api/proprietarios/senha").hasRole("PROPRIETARIO")
                         .requestMatchers(HttpMethod.POST, "/api/funcionarios/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/internal/password-reset/**").permitAll()
                         .requestMatchers("/api/auth/**").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/vendas").hasAnyRole("PROPRIETARIO", "FUNCIONARIO")
                         .requestMatchers(HttpMethod.GET, "/api/vendas/**").hasAnyRole("PROPRIETARIO", "FUNCIONARIO")

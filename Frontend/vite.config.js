@@ -1,9 +1,10 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import apiProxy from './api/proxy.js'
 
 const frontendRoot = dirname(fileURLToPath(import.meta.url))
 
@@ -45,7 +46,25 @@ function contiaPwaPlugin() {
   }
 }
 
+function contiaPasswordResetDevPlugin(configuration) {
+  return {
+    name: 'contia-password-reset-dev-api',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const requestUrl = new URL(req.url || '/', 'http://localhost')
+        if (requestUrl.pathname !== '/api/password-reset') return next()
+
+        req.url = `/api/proxy?_proxyPath=password-reset${requestUrl.search}`
+        apiProxy(req, res, configuration).catch(next)
+      })
+    },
+  }
+}
+
 // https://vite.dev/config/
-export default defineConfig({
-  plugins: [react(), contiaPwaPlugin()],
+export default defineConfig(({ mode }) => {
+  const configuration = loadEnv(mode, frontendRoot, '')
+  return {
+    plugins: [react(), contiaPwaPlugin(), contiaPasswordResetDevPlugin(configuration)],
+  }
 })
