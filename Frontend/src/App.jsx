@@ -13,7 +13,15 @@ const Login = lazy(() => import("./pages/Login"));
 const Cadastro = lazy(() => import("./pages/Cadastro"));
 const CadastroEstabelecimento = lazy(() => import("./pages/CadastroEstabelecimento"));
 const MeuPerfil = lazy(() => import("./pages/MeuPerfil"));
-import { apiFetch, clearSessionUser, getSessionProfile, getSessionToken, getSessionName, setSessionUser } from "./data/financeStorage";
+import {
+  apiFetch,
+  clearSessionUser,
+  getSessionName,
+  getSessionProfile,
+  getSessionToken,
+  getSessionUser,
+  setSessionUser,
+} from "./data/financeStorage";
 import { aplicarAtualizacaoPwa, assinarEstadoPwa, obterEstadoPwa } from "./pwa";
 import { apiUrl } from "./data/api";
 const Funcionarios = lazy(() => import("./pages/Funcionarios"));
@@ -33,22 +41,30 @@ function DashboardLayout() {
       setVerificando(false);
       return undefined;
     }
-    apiFetch(apiUrl("/auth/me"))
-      .then(async (resposta) => {
+    const proprietarioId = getSessionUser();
+    const respostaEstabelecimentosPromise =
+      getSessionProfile() === "PROPRIETARIO" && proprietarioId
+        ? apiFetch(apiUrl(`/estabelecimentos/proprietario/${proprietarioId}`))
+            .catch((error) => {
+              console.error("Erro ao carregar o plano do estabelecimento:", error);
+              return null;
+            })
+        : Promise.resolve(null);
+
+    Promise.all([
+      apiFetch(apiUrl("/auth/me")),
+      respostaEstabelecimentosPromise,
+    ])
+      .then(async ([resposta, respostaEstabelecimentos]) => {
         if (!resposta.ok) {
           if ([401, 403].includes(resposta.status)) clearSessionUser();
           throw new Error("Não foi possível validar a sessão.");
         }
         const usuario = await resposta.json();
         let temPremium = false;
-        if (usuario.perfil === "PROPRIETARIO") {
-          try {
-            const respostaEstabelecimentos = await apiFetch(apiUrl(`/estabelecimentos/proprietario/${usuario.id}`));
-            if (respostaEstabelecimentos.ok) {
-              const estabelecimentos = await respostaEstabelecimentos.json();
-              temPremium = estabelecimentos.some((estabelecimento) => estabelecimento.plano === "PREMIUM");
-            }
-          } catch { /* O backend continua protegendo cada recurso Premium. */ }
+        if (usuario.perfil === "PROPRIETARIO" && respostaEstabelecimentos?.ok) {
+          const estabelecimentos = await respostaEstabelecimentos.json();
+          temPremium = estabelecimentos.some((estabelecimento) => estabelecimento.plano === "PREMIUM");
         }
         if (ativo) {
           setProfile(usuario.perfil || "");

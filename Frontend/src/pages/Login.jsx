@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { apiFetch, clearSessionUser, setSessionUser } from "../data/financeStorage";
+import { clearSessionUser, setSessionUser } from "../data/financeStorage";
 import { API_BASE_URL } from "../data/api";
 import PasswordVisibilityButton from "../components/PasswordVisibilityButton";
 
@@ -36,11 +36,7 @@ export default function Login() {
       if (!resposta.ok) throw new Error((await resposta.text()) || "E-mail ou senha inválidos.");
       const account = await resposta.json();
       setSessionUser(account);
-      const respostaUsuario = await apiFetch(`${API}/auth/me`);
-      if (!respostaUsuario.ok) throw new Error("Não foi possível confirmar o perfil de acesso.");
-      const usuario = await respostaUsuario.json();
-      setSessionUser({ ...account, ...usuario, token: account.token });
-      navigate(usuario.perfil === "FUNCIONARIO" ? "/dashboard/vendas" : "/dashboard");
+      navigate(account.perfil === "FUNCIONARIO" ? "/dashboard/vendas" : "/dashboard");
     } catch (error) {
       clearSessionUser();
       setErro(error.message || "Não foi possível conectar ao servidor.");

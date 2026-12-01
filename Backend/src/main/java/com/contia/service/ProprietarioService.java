@@ -39,14 +39,11 @@ public class ProprietarioService {
 
         String email = proprietario.getEmail().trim().toLowerCase();
 
-        if (proprietarioRepository.existsByEmail(email)) {
-            throw new IllegalArgumentException("Este e-mail já está cadastrado.");
-        }
-
         String telefone = proprietario.getTelefone().replaceAll("\\D", "");
 
         if (telefone.length() == 12 || telefone.length() == 13) {
             if (!telefone.startsWith("55")) {
+                validarEmailNaoCadastrado(email);
                 throw new IllegalArgumentException("Código do país inválido.");
             }
 
@@ -54,12 +51,14 @@ public class ProprietarioService {
         }
 
         if (telefone.length() != 10 && telefone.length() != 11) {
+            validarEmailNaoCadastrado(email);
             throw new IllegalArgumentException("Informe um telefone válido com DDD.");
         }
 
         telefone = "+55" + telefone;
 
-        if (proprietarioRepository.findByTelefone(telefone).isPresent()) {
+        if (proprietarioRepository.existsByEmailOrTelefone(email, telefone)) {
+            validarEmailNaoCadastrado(email);
             throw new IllegalArgumentException("Este telefone já está cadastrado.");
         }
 
@@ -72,6 +71,12 @@ public class ProprietarioService {
         proprietario.setSenha(senhaCriptografada);
 
         return proprietarioRepository.save(proprietario);
+    }
+
+    private void validarEmailNaoCadastrado(String email) {
+        if (proprietarioRepository.existsByEmail(email)) {
+            throw new IllegalArgumentException("Este e-mail já está cadastrado.");
+        }
     }
 
     public Proprietario autenticar(String email, String senha) {

@@ -11,5 +11,7 @@ public interface ProprietarioRepository extends JpaRepository<Proprietario, Long
 
     boolean existsByEmail(String email);
 
+    boolean existsByEmailOrTelefone(String email, String telefone);
+
     Optional<Proprietario> findByTelefone(String telefone);
 }
