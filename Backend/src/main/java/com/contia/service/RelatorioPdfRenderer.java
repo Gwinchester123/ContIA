@@ -151,7 +151,7 @@ final class RelatorioPdfRenderer {
     }
 
     private void adicionarResumo(Document document, Resumo resumo) throws DocumentException {
-        adicionarTitulo(document, "Resumo financeiro", 8, 12);
+        adicionarTitulo(document, "Resumo financeiro", 2, 12);
         PdfPTable tabelaResumo = new PdfPTable(3);
         tabelaResumo.setWidthPercentage(100);
         tabelaResumo.setWidths(new float[] { 1, 1, 1 });
