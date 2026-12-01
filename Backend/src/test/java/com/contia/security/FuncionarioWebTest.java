@@ -118,8 +118,9 @@ class FuncionarioWebTest {
 
     @Test
     void funcionarioFazLoginEAuthMeInformaSeuEstabelecimento() throws Exception {
-        when(funcionarios.findByEmail("ana@contia.com"))
-                .thenReturn(Optional.of(funcionario(71L, "Ana Lima", "ana@contia.com", 9L, true, "senha-segura")));
+        Funcionario funcionario = funcionario(71L, "Ana Lima", "ana@contia.com", 9L, true, "senha-segura");
+        when(funcionarios.findByEmail("ana@contia.com")).thenReturn(Optional.of(funcionario));
+        when(funcionarios.findById(71L)).thenReturn(Optional.of(funcionario));
         String resposta = mvc.perform(post("/api/funcionarios/login").contentType("application/json")
                         .content("{\"email\":\"ANA@CONTIA.COM\",\"senha\":\"senha-segura\"}"))
                 .andExpect(status().isOk())
@@ -160,7 +161,7 @@ class FuncionarioWebTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nome").value("Ana Souza"));
 
-        String tokenAtivo = tokenFuncionario(71L, 9L);
+        String tokenAtivo = tokenFuncionario(funcionario);
         mvc.perform(patch("/api/funcionarios/71/situacao").header("Authorization", tokenProprietario())
                         .contentType("application/json").content("{\"ativo\":false}"))
                 .andExpect(status().isOk())
@@ -332,11 +333,22 @@ class FuncionarioWebTest {
     }
 
     private String tokenProprietario() {
-        return "Bearer " + tokenService.emitir(UsuarioAutenticado.proprietario(41L));
+        Proprietario proprietario = new Proprietario();
+        ReflectionTestUtils.setField(proprietario, "id", 41L);
+        proprietario.setSenha("hash-proprietario");
+        when(proprietarios.findById(41L)).thenReturn(Optional.of(proprietario));
+        return "Bearer " + tokenService.emitir(UsuarioAutenticado.proprietario(41L), proprietario.getSenha());
     }
 
     private String tokenFuncionario(Long id, Long estabelecimentoId) {
-        return "Bearer " + tokenService.emitir(new UsuarioAutenticado(id, PerfilAcesso.FUNCIONARIO, estabelecimentoId));
+        return tokenFuncionario(funcionario(id, "Ana Lima", "ana@contia.com", estabelecimentoId, true, "senha-segura"));
+    }
+
+    private String tokenFuncionario(Funcionario funcionario) {
+        when(funcionarios.findById(funcionario.getId())).thenReturn(Optional.of(funcionario));
+        UsuarioAutenticado usuario = new UsuarioAutenticado(funcionario.getId(), PerfilAcesso.FUNCIONARIO,
+                funcionario.getEstabelecimento().getId());
+        return "Bearer " + tokenService.emitir(usuario, funcionario.getSenha());
     }
 
     private void prepararCadastroEstabelecimento() {

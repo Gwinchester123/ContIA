@@ -2,6 +2,7 @@ package com.contia.service;
 
 import com.contia.model.Despesa;
 import com.contia.model.Venda;
+import com.lowagie.text.Chunk;
 import com.lowagie.text.Document;
 import com.lowagie.text.DocumentException;
 import com.lowagie.text.Element;
@@ -151,7 +152,7 @@ final class RelatorioPdfRenderer {
     }
 
     private void adicionarResumo(Document document, Resumo resumo) throws DocumentException {
-        adicionarTitulo(document, "Resumo financeiro", 2, 18);
+        adicionarTitulo(document, "Resumo financeiro", 2, 18, 6);
         PdfPTable tabelaResumo = new PdfPTable(3);
         tabelaResumo.setWidthPercentage(100);
         tabelaResumo.setWidths(new float[] { 1, 1, 1 });
@@ -256,7 +257,14 @@ final class RelatorioPdfRenderer {
 
     private void adicionarTitulo(Document document, String texto, float espacamentoAntes, float espacamentoDepois)
             throws DocumentException {
-        Paragraph titulo = new Paragraph(texto, fonte(11, Font.BOLD, GREEN));
+        adicionarTitulo(document, texto, espacamentoAntes, espacamentoDepois, 0);
+    }
+
+    private void adicionarTitulo(Document document, String texto, float espacamentoAntes, float espacamentoDepois,
+            float elevacaoTexto) throws DocumentException {
+        Chunk textoTitulo = new Chunk(texto, fonte(11, Font.BOLD, GREEN));
+        textoTitulo.setTextRise(elevacaoTexto);
+        Paragraph titulo = new Paragraph(textoTitulo);
         titulo.setKeepTogether(true);
         titulo.setSpacingBefore(espacamentoAntes);
         titulo.setSpacingAfter(espacamentoDepois);

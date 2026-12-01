@@ -6,8 +6,6 @@ import com.contia.repository.EstabelecimentoRepository;
 import com.contia.repository.FuncionarioRepository;
 import com.contia.repository.ProprietarioRepository;
 import com.contia.security.PerfilAcesso;
-import com.contia.security.SessaoTokenService;
-import com.contia.security.UsuarioAutenticado;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -21,15 +19,13 @@ public class FuncionarioService {
     private final FuncionarioRepository funcionarios;
     private final EstabelecimentoRepository estabelecimentos;
     private final ProprietarioRepository proprietarios;
-    private final SessaoTokenService tokens;
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     public FuncionarioService(FuncionarioRepository funcionarios, EstabelecimentoRepository estabelecimentos,
-            ProprietarioRepository proprietarios, SessaoTokenService tokens) {
+            ProprietarioRepository proprietarios) {
         this.funcionarios = funcionarios;
         this.estabelecimentos = estabelecimentos;
         this.proprietarios = proprietarios;
-        this.tokens = tokens;
     }
 
     public Funcionario cadastrar(Long proprietarioId, Long estabelecimentoId, String nome, String email, String senha) {
@@ -76,9 +72,7 @@ public class FuncionarioService {
     public Funcionario alterarSituacao(Long proprietarioId, Long funcionarioId, boolean ativo) {
         Funcionario funcionario = buscarDoProprietario(proprietarioId, funcionarioId);
         funcionario.setAtivo(ativo);
-        Funcionario salvo = funcionarios.save(funcionario);
-        if (!ativo) tokens.revogar(PerfilAcesso.FUNCIONARIO, funcionarioId);
-        return salvo;
+        return funcionarios.save(funcionario);
     }
 
     public Funcionario autenticar(String email, String senha) {

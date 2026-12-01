@@ -32,7 +32,6 @@ public class ProprietarioController {
     public ResponseEntity<Void> alterarSenha(@RequestBody AlterarSenhaRequest request,
             @AuthenticationPrincipal UsuarioAutenticado usuario) {
         proprietarioService.alterarSenha(usuario.id(), request.senhaAtual(), request.novaSenha());
-        tokenService.revogar(PerfilAcesso.PROPRIETARIO, usuario.id());
         return ResponseEntity.noContent().build();
     }
 
@@ -50,7 +49,7 @@ public class ProprietarioController {
                 salvo.getNome(),
                 salvo.getEmail(),
                 salvo.getTelefone(),
-                tokenService.emitir(UsuarioAutenticado.proprietario(salvo.getId())),
+                tokenService.emitir(UsuarioAutenticado.proprietario(salvo.getId()), salvo.getSenha()),
                 PerfilAcesso.PROPRIETARIO.name()
         );
 
@@ -85,7 +84,7 @@ public ResponseEntity<?> login(@RequestBody LoginRequest dados) {
             proprietario.getNome(),
             proprietario.getEmail(),
             proprietario.getTelefone(),
-            tokenService.emitir(UsuarioAutenticado.proprietario(proprietario.getId())),
+            tokenService.emitir(UsuarioAutenticado.proprietario(proprietario.getId()), proprietario.getSenha()),
             PerfilAcesso.PROPRIETARIO.name()
     );
 

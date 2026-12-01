@@ -2,6 +2,7 @@ package com.contia.security;
 
 import com.contia.controller.ProprietarioController;
 import com.contia.model.Proprietario;
+import com.contia.repository.ProprietarioRepository;
 import com.contia.security.SessaoTokenService;
 import com.contia.security.UsuarioAutenticado;
 import com.contia.service.ProprietarioService;
@@ -25,6 +26,7 @@ class AutenticacaoWebTest {
     @Autowired MockMvc mvc;
     @Autowired SessaoTokenService tokenService;
     @MockitoBean ProprietarioService proprietarioService;
+    @MockitoBean ProprietarioRepository proprietarios;
 
     @Test
     void requisicaoSemTokenEhNegada() throws Exception {
@@ -34,8 +36,10 @@ class AutenticacaoWebTest {
 
     @Test
     void loginDeProprietarioEmiteTokenEIdentificaPerfil() throws Exception {
+        Proprietario proprietario = proprietario();
         when(proprietarioService.autenticar("dona@contia.com", "senha-correta"))
-                .thenReturn(proprietario());
+                .thenReturn(proprietario);
+        when(proprietarios.findById(41L)).thenReturn(java.util.Optional.of(proprietario));
 
         String resposta = mvc.perform(post("/api/proprietarios/login")
                         .header("Origin", "http://localhost:5174")
@@ -88,7 +92,13 @@ class AutenticacaoWebTest {
 
     @Test
     void alterarSenhaUsaOProprietarioAutenticadoERevogaSeuToken() throws Exception {
-        String token = "Bearer " + tokenService.emitir(UsuarioAutenticado.proprietario(41L));
+        Proprietario proprietario = proprietario();
+        when(proprietarios.findById(41L)).thenReturn(java.util.Optional.of(proprietario));
+        doAnswer(invocation -> {
+            proprietario.setSenha("hash-da-senha-nova");
+            return null;
+        }).when(proprietarioService).alterarSenha(41L, "senha-antiga", "senha-nova-segura");
+        String token = "Bearer " + tokenService.emitir(UsuarioAutenticado.proprietario(41L), proprietario.getSenha());
 
         mvc.perform(put("/api/proprietarios/senha")
                         .header("Authorization", token)

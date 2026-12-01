@@ -63,7 +63,8 @@ public class FuncionarioController {
         UsuarioAutenticado usuario = new UsuarioAutenticado(funcionario.getId(), PerfilAcesso.FUNCIONARIO,
                 funcionario.getEstabelecimento().getId());
         return new LoginResposta(funcionario.getId(), funcionario.getNome(), funcionario.getEmail(),
-                funcionario.getEstabelecimento().getId(), PerfilAcesso.FUNCIONARIO.name(), tokenService.emitir(usuario));
+                funcionario.getEstabelecimento().getId(), PerfilAcesso.FUNCIONARIO.name(),
+                tokenService.emitir(usuario, funcionario.getSenha()));
     }
 
     private FuncionarioResposta resposta(Funcionario funcionario) {

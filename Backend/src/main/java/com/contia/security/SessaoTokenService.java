@@ -1,43 +1,50 @@
 package com.contia.security;
 
+import com.contia.model.Funcionario;
+import com.contia.repository.FuncionarioRepository;
+import com.contia.repository.ProprietarioRepository;
 import org.springframework.stereotype.Service;
-
-import java.security.SecureRandom;
-import java.time.Duration;
-import java.time.Instant;
-import java.util.Base64;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class SessaoTokenService {
-    private static final Duration DURACAO = Duration.ofHours(8);
-    private final SecureRandom random = new SecureRandom();
-    private final Map<String, Sessao> sessoes = new ConcurrentHashMap<>();
+    private final TokenService tokenSigner;
+    private final ProprietarioRepository proprietarios;
+    private final FuncionarioRepository funcionarios;
 
-    public String emitir(UsuarioAutenticado usuario) {
-        byte[] bytes = new byte[32];
-        random.nextBytes(bytes);
-        String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-        sessoes.put(token, new Sessao(usuario, Instant.now().plus(DURACAO)));
-        return token;
+    public SessaoTokenService(TokenService tokenSigner, ProprietarioRepository proprietarios,
+            FuncionarioRepository funcionarios) {
+        this.tokenSigner = tokenSigner;
+        this.proprietarios = proprietarios;
+        this.funcionarios = funcionarios;
+    }
+
+    public String emitir(UsuarioAutenticado usuario, String passwordHash) {
+        return tokenSigner.createSessionToken(usuario, passwordHash);
     }
 
     public UsuarioAutenticado autenticar(String token) {
-        if (token == null || token.isBlank()) return null;
-        Sessao sessao = sessoes.get(token);
-        if (sessao == null) return null;
-        if (Instant.now().isAfter(sessao.expiraEm())) {
-            sessoes.remove(token, sessao);
+        TokenService.SessionClaims claims;
+        try {
+            claims = tokenSigner.verifySessionToken(token);
+        } catch (IllegalArgumentException exception) {
             return null;
         }
-        return sessao.usuario();
-    }
 
-    public void revogar(PerfilAcesso perfil, Long usuarioId) {
-        sessoes.entrySet().removeIf(entry -> entry.getValue().usuario().perfil() == perfil
-                && entry.getValue().usuario().id().equals(usuarioId));
-    }
+        if (claims.perfil() == PerfilAcesso.PROPRIETARIO) {
+            return proprietarios.findById(claims.id())
+                    .filter(proprietario -> tokenSigner.matchesPasswordHash(claims, proprietario.getSenha()))
+                    .map(proprietario -> UsuarioAutenticado.proprietario(proprietario.getId()))
+                    .orElse(null);
+        }
 
-    private record Sessao(UsuarioAutenticado usuario, Instant expiraEm) {}
+        return funcionarios.findById(claims.id())
+                .filter(funcionario -> funcionario.getPerfil() == PerfilAcesso.FUNCIONARIO)
+                .filter(Funcionario::isAtivo)
+                .filter(funcionario -> funcionario.getEstabelecimento() != null
+                        && claims.establishmentId().equals(funcionario.getEstabelecimento().getId()))
+                .filter(funcionario -> tokenSigner.matchesPasswordHash(claims, funcionario.getSenha()))
+                .map(funcionario -> new UsuarioAutenticado(funcionario.getId(), PerfilAcesso.FUNCIONARIO,
+                        funcionario.getEstabelecimento().getId()))
+                .orElse(null);
+    }
 }
