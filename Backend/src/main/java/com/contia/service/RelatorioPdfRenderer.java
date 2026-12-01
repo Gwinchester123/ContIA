@@ -109,7 +109,7 @@ final class RelatorioPdfRenderer {
 
         PdfPTable contexto = new PdfPTable(new float[] { 52, 24, 24 });
         contexto.setWidthPercentage(100);
-        contexto.setSpacingAfter(0);
+        contexto.setSpacingAfter(5);
         contexto.addCell(meta("ESTABELECIMENTO", resumo.estabelecimento()));
         contexto.addCell(meta("PERÍODO", DATA.format(resumo.inicio()) + " a " + DATA.format(resumo.fim())));
         contexto.addCell(meta("GERADO EM", DATA_HORA.format(LocalDateTime.now(FUSO_HORARIO))));
@@ -144,14 +144,14 @@ final class RelatorioPdfRenderer {
         PdfPCell cell = new PdfPCell();
         cell.setBorderColor(BORDER);
         cell.setBorderWidth(.6f);
-        cell.setPadding(5);
+        cell.setPadding(8);
         cell.addElement(new Paragraph(rotulo, fonte(7, Font.BOLD, MUTED)));
         cell.addElement(new Paragraph(valor == null ? "—" : valor, fonte(9, Font.BOLD, TEXT)));
         return cell;
     }
 
     private void adicionarResumo(Document document, Resumo resumo) throws DocumentException {
-        adicionarTitulo(document, "Resumo financeiro", 0, 12);
+        adicionarTitulo(document, "Resumo financeiro", 2, 18);
         PdfPTable tabelaResumo = new PdfPTable(3);
         tabelaResumo.setWidthPercentage(100);
         tabelaResumo.setWidths(new float[] { 1, 1, 1 });
