@@ -183,6 +183,7 @@ export default function Vendas({ somenteMinhas = false }) {
   const [buscaProduto, setBuscaProduto] = useState("");
   const [seletorIconeAberto, setSeletorIconeAberto] = useState(false);
   const [buscaIcone, setBuscaIcone] = useState("");
+  const [produtoExclusaoPendente, setProdutoExclusaoPendente] = useState(null);
   const [produtoEditandoId, setProdutoEditandoId] = useState(null);
   const [formProduto, setFormProduto] = useState(FORM_PRODUTO_VAZIO);
   const [itens, setItens] = useState([novoItem()]);
@@ -193,6 +194,7 @@ export default function Vendas({ somenteMinhas = false }) {
   const [sucesso, setSucesso] = useState("");
   const salvandoRef = useRef(false);
   const productManagementRef = useRef(null);
+  const confirmacaoExclusaoRef = useRef(null);
 
   const selecionarEstabelecimento = useCallback((id) => {
     setEstabelecimentoId(id);
@@ -250,6 +252,13 @@ export default function Vendas({ somenteMinhas = false }) {
     carregar();
     return () => { ativo = false; };
   }, [proprietario, selecionarEstabelecimento]);
+
+  useEffect(() => {
+    const dialog = confirmacaoExclusaoRef.current;
+    if (!dialog) return;
+    if (produtoExclusaoPendente && !dialog.open) dialog.showModal();
+    if (!produtoExclusaoPendente && dialog.open) dialog.close();
+  }, [produtoExclusaoPendente]);
 
   const total = useMemo(() => itens.reduce(
     (soma, item) => soma + ((Number(item.quantidade) || 0) * (Number(item.valorUnitario) || 0)), 0,
@@ -362,8 +371,9 @@ export default function Vendas({ somenteMinhas = false }) {
     setSucesso("");
   };
 
-  const excluirProduto = (produto) => {
-    if (!window.confirm(`Deseja excluir o produto "${produto.nome}" do catálogo?`)) return;
+  const confirmarExclusaoProduto = () => {
+    if (!produtoExclusaoPendente) return;
+    const produto = produtoExclusaoPendente;
     const atualizados = produtos.filter((atual) => atual.id !== produto.id);
     try {
       saveProducts(atualizados, estabelecimentoId);
@@ -376,8 +386,10 @@ export default function Vendas({ somenteMinhas = false }) {
       }
       setSucesso("Produto excluído do catálogo.");
       setErro("");
+      setProdutoExclusaoPendente(null);
     } catch (error) {
       setErro(error.message || "Não foi possível excluir o produto.");
+      setProdutoExclusaoPendente(null);
     }
   };
 
@@ -442,6 +454,50 @@ export default function Vendas({ somenteMinhas = false }) {
 
   return (
     <>
+      <dialog
+        className="product-delete-dialog"
+        ref={confirmacaoExclusaoRef}
+        aria-labelledby="product-delete-title"
+        aria-describedby="product-delete-description"
+        onCancel={(event) => {
+          event.preventDefault();
+          setProdutoExclusaoPendente(null);
+        }}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) setProdutoExclusaoPendente(null);
+        }}
+      >
+        {produtoExclusaoPendente && (
+          <div className="product-delete-dialog-content">
+            <span className="product-delete-dialog-icon">
+              <FontAwesomeIcon icon={faTrashCan} aria-hidden="true" />
+            </span>
+            <h2 id="product-delete-title">Excluir produto?</h2>
+            <p id="product-delete-description">
+              O produto <strong>{produtoExclusaoPendente.nome}</strong> será removido do catálogo.
+              Essa ação não pode ser desfeita.
+            </p>
+            <div className="product-delete-dialog-actions">
+              <button
+                className="profile-back-button"
+                type="button"
+                autoFocus
+                onClick={() => setProdutoExclusaoPendente(null)}
+              >
+                Manter produto
+              </button>
+              <button
+                className="product-delete-confirm-button"
+                type="button"
+                onClick={confirmarExclusaoProduto}
+              >
+                Excluir produto
+              </button>
+            </div>
+          </div>
+        )}
+      </dialog>
+
       <header className="sales-page-header">
         <div>
           <h1>Vendas</h1>
@@ -502,7 +558,7 @@ export default function Vendas({ somenteMinhas = false }) {
                     </button>
                     <div className="product-card-actions">
                       <button type="button" onClick={() => editarProduto(produto)}>Editar</button>
-                      <button type="button" onClick={() => excluirProduto(produto)}>Excluir</button>
+                      <button type="button" onClick={() => setProdutoExclusaoPendente(produto)}>Excluir</button>
                     </div>
                   </div>
                 ))}

@@ -995,6 +995,88 @@ td:first-child {
   cursor: pointer;
 }
 
+.product-delete-dialog {
+  width: min(440px, calc(100vw - 32px));
+  max-width: none;
+  padding: 0;
+  overflow: visible;
+  border: 1px solid #e4e9e5;
+  border-radius: 14px;
+  background: #fff;
+  color: #243c31;
+  box-shadow: 0 24px 70px #112c2440;
+}
+
+.product-delete-dialog::backdrop {
+  background: #13221b80;
+  backdrop-filter: blur(2px);
+}
+
+.product-delete-dialog-content {
+  display: grid;
+  justify-items: center;
+  padding: 28px 26px 24px;
+  text-align: center;
+}
+
+.product-delete-dialog-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 15px;
+  place-items: center;
+  border-radius: 14px;
+  background: #fbefed;
+  color: #b9433e;
+  font-size: 19px;
+}
+
+.product-delete-dialog-content h2 {
+  margin: 0;
+  color: #243c31;
+  font-size: 20px;
+  line-height: 1.3;
+}
+
+.product-delete-dialog-content p {
+  margin: 10px 0 23px;
+  color: #68756d;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.product-delete-dialog-content p strong {
+  color: #344a3c;
+}
+
+.product-delete-dialog-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.product-delete-dialog-actions button {
+  min-height: 42px;
+}
+
+.product-delete-confirm-button {
+  padding: 0 17px;
+  border: 0;
+  border-radius: 7px;
+  background: #b9433e;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.product-delete-confirm-button:hover {
+  background: #a43834;
+}
+
 .product-shortcut strong {
   max-width: 100%;
   overflow: hidden;
