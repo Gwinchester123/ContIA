@@ -10,9 +10,14 @@ import {
   saveProducts,
 } from "../data/financeStorage";
 import { API_BASE_URL } from "../data/api";
-import { encontrarIconeProduto, obterIconeProduto } from "../data/productIcons";
+import {
+  buscarIconesProduto,
+  encontrarIconeProduto,
+  obterIconeProduto,
+} from "../data/productIcons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
+  faChevronDown,
   faMinus,
   faPenToSquare,
   faPlus,
@@ -176,6 +181,8 @@ export default function Vendas({ somenteMinhas = false }) {
   const [estabelecimentoId, setEstabelecimentoId] = useState(getSessionEstablishment());
   const [produtos, setProdutos] = useState(() => getProducts(getSessionEstablishment()));
   const [buscaProduto, setBuscaProduto] = useState("");
+  const [seletorIconeAberto, setSeletorIconeAberto] = useState(false);
+  const [buscaIcone, setBuscaIcone] = useState("");
   const [produtoEditandoId, setProdutoEditandoId] = useState(null);
   const [formProduto, setFormProduto] = useState(FORM_PRODUTO_VAZIO);
   const [itens, setItens] = useState([novoItem()]);
@@ -191,6 +198,8 @@ export default function Vendas({ somenteMinhas = false }) {
     setEstabelecimentoId(id);
     setProdutos(getProducts(id));
     setBuscaProduto("");
+    setSeletorIconeAberto(false);
+    setBuscaIcone("");
     setProdutoEditandoId(null);
     setFormProduto(FORM_PRODUTO_VAZIO);
   }, []);
@@ -249,6 +258,8 @@ export default function Vendas({ somenteMinhas = false }) {
     const consulta = buscaProduto.trim().toLocaleLowerCase("pt-BR");
     return produtos.filter((produto) => produto.nome.toLocaleLowerCase("pt-BR").includes(consulta));
   }, [buscaProduto, produtos]);
+  const iconesFiltrados = useMemo(() => buscarIconesProduto(buscaIcone), [buscaIcone]);
+  const iconeSelecionado = encontrarIconeProduto(formProduto.icone);
   const iconeSugerido = encontrarIconeProduto(formProduto.icone)
     || encontrarIconeProduto(formProduto.nome)
     || encontrarIconeProduto("product");
@@ -331,6 +342,8 @@ export default function Vendas({ somenteMinhas = false }) {
       setProdutos(atualizados);
       setProdutoEditandoId(null);
       setFormProduto(FORM_PRODUTO_VAZIO);
+      setSeletorIconeAberto(false);
+      setBuscaIcone("");
       setSucesso(produtoEditandoId ? "Produto atualizado com sucesso." : "Produto cadastrado com sucesso.");
     } catch (error) {
       setErro(error.message || "Não foi possível salvar o produto.");
@@ -342,7 +355,9 @@ export default function Vendas({ somenteMinhas = false }) {
     setProdutoEditandoId(produto.id);
     const icone = encontrarIconeProduto(produto.icone)
       || encontrarIconeProduto(produto.nome);
-    setFormProduto({ nome: produto.nome, preco: String(produto.preco), icone: icone?.label || "" });
+    setFormProduto({ nome: produto.nome, preco: String(produto.preco), icone: icone?.id || "" });
+    setSeletorIconeAberto(false);
+    setBuscaIcone("");
     setErro("");
     setSucesso("");
   };
@@ -356,6 +371,8 @@ export default function Vendas({ somenteMinhas = false }) {
       if (produtoEditandoId === produto.id) {
         setProdutoEditandoId(null);
         setFormProduto(FORM_PRODUTO_VAZIO);
+        setSeletorIconeAberto(false);
+        setBuscaIcone("");
       }
       setSucesso("Produto excluído do catálogo.");
       setErro("");
@@ -517,21 +534,77 @@ export default function Vendas({ somenteMinhas = false }) {
                   required
                 />
               </label>
-              <label>
-                Buscar ícone (opcional)
-                <input
-                  type="search"
-                  value={formProduto.icone}
-                  onChange={(event) => setFormProduto((atual) => ({ ...atual, icone: event.target.value }))}
-                  maxLength={80}
-                  placeholder="Ex.: frango, café, bebida"
-                  aria-describedby="product-icon-preview"
-                />
-                <span className="product-icon-preview" id="product-icon-preview">
-                  <IconeProduto icone={iconeSugerido.id} />
-                  <span>{iconeSugerido.label}</span>
-                </span>
-              </label>
+              <div className="product-icon-field">
+                <label htmlFor="product-icon-trigger">Ícone (opcional)</label>
+                <div className="product-icon-picker">
+                  <button
+                    className="product-icon-picker-trigger"
+                    id="product-icon-trigger"
+                    type="button"
+                    aria-haspopup="dialog"
+                    aria-expanded={seletorIconeAberto}
+                    onClick={() => {
+                      setBuscaIcone("");
+                      setSeletorIconeAberto((aberto) => !aberto);
+                    }}
+                  >
+                    <span className="product-icon-picker-preview">
+                      <IconeProduto icone={iconeSugerido.id} />
+                    </span>
+                    <span>{iconeSelecionado?.label || `${iconeSugerido.label} (sugerido)`}</span>
+                    <FontAwesomeIcon icon={faChevronDown} aria-hidden="true" />
+                  </button>
+                  {seletorIconeAberto && (
+                    <div className="product-icon-picker-popover" role="dialog" aria-label="Selecionar ícone do produto">
+                      <label className="product-icon-picker-search" htmlFor="product-icon-search">
+                        Nome do ícone
+                        <input
+                          autoFocus
+                          id="product-icon-search"
+                          type="search"
+                          value={buscaIcone}
+                          onChange={(event) => setBuscaIcone(event.target.value)}
+                          placeholder="Digite: frango, café, pizza..."
+                        />
+                      </label>
+                      {iconesFiltrados.length > 0 ? (
+                        <div className="product-icon-picker-options" role="listbox" aria-label="Ícones disponíveis">
+                          {iconesFiltrados.map((icone) => (
+                            <button
+                              className="product-icon-option"
+                              type="button"
+                              role="option"
+                              aria-selected={icone.id === iconeSugerido.id}
+                              key={icone.id}
+                              onClick={() => {
+                                setFormProduto((atual) => ({ ...atual, icone: icone.id }));
+                                setSeletorIconeAberto(false);
+                                setBuscaIcone("");
+                              }}
+                            >
+                              <FontAwesomeIcon icon={icone.icon} aria-hidden="true" />
+                              <span>{icone.label}</span>
+                            </button>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="product-icon-picker-empty">Nenhum ícone encontrado.</p>
+                      )}
+                      <button
+                        className="product-icon-picker-clear"
+                        type="button"
+                        onClick={() => {
+                          setFormProduto((atual) => ({ ...atual, icone: "" }));
+                          setSeletorIconeAberto(false);
+                          setBuscaIcone("");
+                        }}
+                      >
+                        Usar sugestão pelo nome do produto
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
               <div className="product-management-actions">
                 <button className="primary-button" type="submit">
                   {produtoEditandoId ? "Salvar produto" : "Cadastrar produto"}
@@ -543,6 +616,8 @@ export default function Vendas({ somenteMinhas = false }) {
                     onClick={() => {
                       setProdutoEditandoId(null);
                       setFormProduto(FORM_PRODUTO_VAZIO);
+                      setSeletorIconeAberto(false);
+                      setBuscaIcone("");
                     }}
                   >
                     Cancelar

@@ -864,19 +864,135 @@ td:first-child {
   height: 24px;
 }
 
-.product-icon-preview {
-  display: inline-flex;
+.product-icon-field {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  color: #737d76;
+  font-size: 12px;
+}
+
+.product-icon-picker {
+  position: relative;
+}
+
+.product-icon-picker-trigger {
+  display: flex;
   align-items: center;
-  gap: 7px;
-  min-height: 28px;
-  color: #53675b;
+  gap: 9px;
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid #e1e6e2;
+  border-radius: 7px;
+  background: #fff;
+  color: #344a3c;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.product-icon-picker-trigger:focus-visible,
+.product-icon-picker-trigger:hover {
+  border-color: #6fa88e;
+  outline: none;
+}
+
+.product-icon-picker-trigger > .svg-inline--fa:last-child {
+  margin-left: auto;
+  color: #737d76;
+}
+
+.product-icon-picker-preview {
+  display: grid;
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border-radius: 6px;
+  background: #eaf3ed;
+  color: #1e6646;
+}
+
+.product-icon-picker-preview .svg-inline--fa {
+  width: 17px;
+  height: 17px;
+}
+
+.product-icon-picker-popover {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 5px);
+  left: 0;
+  width: min(320px, calc(100vw - 48px));
+  overflow: hidden;
+  border: 1px solid #dce6df;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 10px 26px #173c3021;
+}
+
+.product-icon-picker-search {
+  display: grid;
+  gap: 6px;
+  padding: 11px;
+  color: #737d76;
   font-size: 11px;
 }
 
-.product-icon-preview svg {
-  width: 25px;
-  height: 25px;
+.product-icon-picker-options {
+  display: grid;
+  max-height: 190px;
+  overflow-y: auto;
+  padding: 0 6px 6px;
+}
+
+.product-icon-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 6px;
+  background: #fff;
+  color: #344a3c;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.product-icon-option .svg-inline--fa {
+  width: 17px;
   color: #1e6646;
+}
+
+.product-icon-option:hover,
+.product-icon-option[aria-selected="true"] {
+  background: #eef6f0;
+}
+
+.product-icon-picker-empty {
+  margin: 0;
+  padding: 12px;
+  color: #737d76;
+  font-size: 12px;
+}
+
+.product-icon-picker-clear {
+  width: 100%;
+  min-height: 36px;
+  padding: 8px 11px;
+  border: 0;
+  border-top: 1px solid #edf0ed;
+  background: #fbfcfb;
+  color: #53675b;
+  font: inherit;
+  font-size: 11px;
+  text-align: left;
+  cursor: pointer;
 }
 
 .product-shortcut strong {

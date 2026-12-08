@@ -11,7 +11,7 @@ import {
   faPizzaSlice,
 } from "@fortawesome/free-solid-svg-icons";
 
-const PRODUCT_ICONS = [
+export const PRODUCT_ICONS = [
   { id: "chicken", label: "Frango / galinha", icon: faDrumstickBite, keywords: ["frango", "galinha", "ave", "aves", "coxa", "sobrecoxa"] },
   { id: "meat", label: "Carne", icon: faBacon, keywords: ["carne", "bovina", "boi", "churrasco", "bife", "linguica"] },
   { id: "fish", label: "Peixe", icon: faFish, keywords: ["peixe", "tilapia", "salmão", "atum", "frutos do mar"] },
@@ -41,6 +41,17 @@ export const encontrarIconeProduto = (valor) => {
       .some((termo) => termosBusca.some((buscado) =>
         buscado === termo || (buscado.length >= 3 && termo.startsWith(buscado)))))
   )) || null;
+};
+
+export const buscarIconesProduto = (valor) => {
+  const consulta = normalizarBuscaIcone(valor);
+  if (!consulta) return PRODUCT_ICONS;
+  return PRODUCT_ICONS.filter((icone) =>
+    [icone.id, icone.label, ...icone.keywords].some((termo) => {
+      return normalizarBuscaIcone(termo)
+        .split(/\s+/)
+        .some((palavra) => palavra.startsWith(consulta));
+    }));
 };
 
 export const obterIconeProduto = (id) =>
