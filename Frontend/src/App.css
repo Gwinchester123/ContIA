@@ -3210,6 +3210,22 @@ body:has(.login-page),
 }
 
 .sidebar-logout:hover { background: #edf4ef; color: #287448; }
+.settings-page { display: grid; gap: 22px; }
+.settings-form { display: grid; gap: 16px; max-width: 860px; }
+.settings-card { display: grid; gap: 22px; padding: 22px; border: 1px solid #e3ebe5; border-radius: 12px; background: #fff; box-shadow: 0 4px 16px rgba(27, 60, 42, .04); }
+.settings-card-heading { display: flex; align-items: flex-start; gap: 14px; }
+.settings-card-heading h2 { margin: 0; color: #263d30; font-size: 17px; }
+.settings-card-heading p { margin: 6px 0 0; color: #718077; font-size: 13px; line-height: 1.5; }
+.settings-card-number { display: grid; width: 36px; height: 36px; flex: 0 0 36px; place-items: center; border-radius: 10px; background: #edf6ef; color: #287448; font-size: 12px; font-weight: 750; }
+.settings-field { display: grid; gap: 8px; color: #47594d; font-size: 13px; font-weight: 650; }
+.settings-field select { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid #dce6de; border-radius: 8px; background: #fff; color: #283a2e; font: inherit; font-weight: 450; }
+.settings-field select:focus-visible { outline: 3px solid rgba(64, 139, 87, .25); border-color: #428b57; }
+.settings-preview { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px; border: 1px solid #e4eee6; border-radius: 9px; background: #f7faf7; }
+.settings-preview span { color: #32473a; font-size: 13px; font-weight: 700; }
+.settings-preview p { margin: 4px 0 0; color: #718077; font-size: 12px; }
+.settings-preview strong { color: #1d5e36; font-size: clamp(18px, 3vw, 24px); text-align: right; overflow-wrap: anywhere; }
+.settings-success { margin: 0; color: #287448; font-size: 13px; }
+.settings-save-button { justify-self: start; min-height: 44px; }
 .employee-page { display: grid; gap: 22px; }
 .page-heading, .employee-list-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 .page-heading h1, .employee-list-heading h2, .employee-form h2 { margin: 0; color: #263d30; }
@@ -3323,6 +3339,11 @@ body:has(.login-page),
   .employee-form { padding: 16px; }
   .employee-table .record-actions { display: flex; }
   .employee-home-actions { flex-direction: column; }
+  .settings-card { gap: 18px; padding: 17px; }
+  .settings-card-heading { gap: 11px; }
+  .settings-preview { align-items: flex-start; flex-direction: column; gap: 10px; padding: 13px; }
+  .settings-preview strong { text-align: left; }
+  .settings-save-button { width: 100%; }
 }
 
 @media (max-width: 600px) {

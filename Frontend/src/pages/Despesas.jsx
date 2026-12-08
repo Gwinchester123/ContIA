@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPenToSquare, faTrashCan } from "@fortawesome/free-solid-svg-icons";
-import { apiFetch, formatCurrency, getSessionUser } from "../data/financeStorage";
+import { apiFetch, getSessionUser } from "../data/financeStorage";
 import { API_BASE_URL } from "../data/api";
+import { useAppSettings } from "../context/AppSettingsContext";
 
 const API = API_BASE_URL;
 const novoLancamento = () => ({
@@ -31,6 +32,7 @@ function separarDescricao(despesa) {
 }
 
 export default function Despesas() {
+  const { t, formatCurrency, formatDateTime, currency } = useAppSettings();
   const proprietarioId = getSessionUser();
   const [despesas, setDespesas] = useState([]);
   const [estabelecimentoId, setEstabelecimentoId] = useState(null);
@@ -183,22 +185,22 @@ export default function Despesas() {
     <>
       <header>
         <div>
-          <h1>Despesas</h1>
-          <p>Registre e consulte os gastos do seu negócio.</p>
+          <h1>{t("Despesas")}</h1>
+          <p>{t("Registre e consulte os gastos do seu negócio.")}</p>
         </div>
       </header>
 
       <section className="panel page-panel">
         <div className="registration-panel">
-          <h3>{editandoId ? "Editar despesa" : "Registrar despesas"}</h3>
-          <p className="expense-time-note">Data e horário serão registrados automaticamente ao salvar.</p>
+          <h3>{t(editandoId ? "Editar despesa" : "Registrar despesas")}</h3>
+          <p className="expense-time-note">{t("Data e horário serão registrados automaticamente ao salvar.")}</p>
           <form onSubmit={salvarLancamentos}>
             <div className="expense-batch-list">
               {lancamentos.map((item, index) => (
                 <fieldset className="expense-entry" key={item.chave}>
-                  <legend>{editandoId ? "Lançamento" : `Lançamento ${index + 1}`}</legend>
+                  <legend>{editandoId ? t("Lançamento") : t("Lançamento {numero}", { numero: index + 1 })}</legend>
                   <label>
-                    Descrição
+                    {t("Descrição")}
                     <input
                       value={item.descricao}
                       onChange={(event) => atualizarLancamento(item.chave, { descricao: event.target.value })}
@@ -207,32 +209,32 @@ export default function Despesas() {
                     />
                   </label>
                   <label>
-                    Categoria
+                    {t("Categoria")}
                     <select
                       value={item.categoria}
                       onChange={(event) => atualizarLancamento(item.chave, { categoria: event.target.value })}
                       required
                     >
-                      <option value="" disabled>Selecione uma categoria</option>
-                      <optgroup label="Custos com insumos">
-                        <option>Ingredientes</option>
-                        <option>Materiais</option>
-                        <option>Insumos</option>
-                        <option>Embalagens</option>
+                      <option value="" disabled>{t("Selecione uma categoria")}</option>
+                      <optgroup label={t("Custos com insumos")}>
+                        <option value="Ingredientes">{t("Ingredientes")}</option>
+                        <option value="Materiais">{t("Materiais")}</option>
+                        <option value="Insumos">{t("Insumos")}</option>
+                        <option value="Embalagens">{t("Embalagens")}</option>
                       </optgroup>
-                      <optgroup label="Despesas operacionais">
-                        <option>Transporte</option>
-                        <option>Funcionários</option>
-                        <option>Aluguel</option>
-                        <option>Água e energia</option>
-                        <option>Manutenção</option>
-                        <option>Outros</option>
+                      <optgroup label={t("Despesas operacionais")}>
+                        <option value="Transporte">{t("Transporte")}</option>
+                        <option value="Funcionários">{t("Funcionários")}</option>
+                        <option value="Aluguel">{t("Aluguel")}</option>
+                        <option value="Água e energia">{t("Água e energia")}</option>
+                        <option value="Manutenção">{t("Manutenção")}</option>
+                        <option value="Outros">{t("Outros")}</option>
                       </optgroup>
                     </select>
                   </label>
                   {item.categoria === "Outros" && (
                     <label>
-                      Complemento (opcional)
+                      {t("Complemento (opcional)")}
                       <input
                         value={item.complemento}
                         onChange={(event) => atualizarLancamento(item.chave, { complemento: event.target.value })}
@@ -241,7 +243,7 @@ export default function Despesas() {
                     </label>
                   )}
                   <label>
-                    Valor
+                    {t("Valor")} ({currency})
                     <input
                       type="number"
                       min="0.01"
@@ -252,7 +254,7 @@ export default function Despesas() {
                     />
                   </label>
                   <div className="expense-entry-subtotal">
-                    <span>Subtotal deste lançamento</span>
+                    <span>{t("Subtotal deste lançamento")}</span>
                     <strong>{formatCurrency(Number(item.valor) || 0)}</strong>
                   </div>
                   {!editandoId && lancamentos.length > 1 && (
@@ -260,7 +262,7 @@ export default function Despesas() {
                       className="profile-back-button expense-remove-button"
                       type="button"
                       onClick={() => setLancamentos((atuais) => atuais.filter((entry) => entry.chave !== item.chave))}
-                      aria-label={`Remover lançamento ${index + 1}`}
+                      aria-label={t("Remover lançamento {numero}", { numero: index + 1 })}
                     >
                       <FontAwesomeIcon icon={faTrashCan} aria-hidden="true" />
                     </button>
@@ -273,14 +275,14 @@ export default function Despesas() {
               <div className="expense-batch-actions">
                 <div className="expense-batch-buttons">
                   <button className="profile-back-button" type="button" onClick={() => setLancamentos((atuais) => [...atuais, novoLancamento()])}>
-                    Adicionar lançamento
+                    {t("Adicionar lançamento")}
                   </button>
                   <button className="primary-button" type="submit" disabled={salvando || !estabelecimentoId}>
-                    {salvando ? "Salvando..." : "Salvar lançamentos"}
+                    {t(salvando ? "Salvando..." : "Salvar lançamentos")}
                   </button>
                 </div>
                 <div className="expense-batch-total">
-                  <span>Total das despesas</span>
+                  <span>{t("Total das despesas")}</span>
                   <strong>{formatCurrency(totalLancamentos)}</strong>
                 </div>
               </div>
@@ -288,44 +290,44 @@ export default function Despesas() {
 
             {editandoId && <div className="expense-form-actions">
               <button className="primary-button" type="submit" disabled={salvando || !estabelecimentoId}>
-                {salvando ? "Salvando..." : "Salvar alterações"}
+                {t(salvando ? "Salvando..." : "Salvar alterações")}
               </button>
-              <button className="profile-back-button" type="button" onClick={cancelarEdicao}>Cancelar</button>
+              <button className="profile-back-button" type="button" onClick={cancelarEdicao}>{t("Cancelar")}</button>
             </div>}
           </form>
-          {sucesso && <p role="status">{sucesso}</p>}
-          {erro && <p className="error-message" role="alert">{erro}</p>}
+          {sucesso && <p role="status">{t(sucesso)}</p>}
+          {erro && <p className="error-message" role="alert">{t(erro)}</p>}
         </div>
 
-        <h3>Despesas registradas</h3>
+        <h3>{t("Despesas registradas")}</h3>
         {carregando ? (
-          <p>Carregando despesas...</p>
+          <p>{t("Carregando despesas...")}</p>
         ) : despesas.length === 0 ? (
-          <p>Nenhuma despesa registrada.</p>
+          <p>{t("Nenhuma despesa registrada.")}</p>
         ) : (
           <div className="table-wrapper">
             <table className="responsive-table">
               <thead>
                 <tr>
-                  <th>Descrição</th>
-                  <th>Categoria</th>
-                  <th>Valor</th>
-                  <th>Data e horário</th>
-                  <th>Ações</th>
+                  <th>{t("Descrição")}</th>
+                  <th>{t("Categoria")}</th>
+                  <th>{t("Valor")}</th>
+                  <th>{t("Data e horário")}</th>
+                  <th>{t("Ações")}</th>
                 </tr>
               </thead>
               <tbody>
                 {despesas.map((despesa) => (
                   <tr key={despesa.id}>
-                    <td data-label="Descrição">{despesa.descricao}</td>
-                    <td data-label="Categoria">{despesa.categoria}</td>
-                    <td data-label="Valor">{formatCurrency(despesa.valor)}</td>
-                    <td data-label="Data e horário">{new Date(despesa.dataHora).toLocaleString("pt-BR", { timeZone: "America/Fortaleza" })}</td>
-                    <td className="record-actions" data-label="Ações">
-                      <button className="record-action" type="button" title="Editar despesa" aria-label="Editar despesa" onClick={() => iniciarEdicao(despesa)}>
+                    <td data-label={t("Descrição")}>{despesa.descricao}</td>
+                    <td data-label={t("Categoria")}>{t(despesa.categoria)}</td>
+                    <td data-label={t("Valor")}>{formatCurrency(despesa.valor)}</td>
+                    <td data-label={t("Data e horário")}>{formatDateTime(despesa.dataHora, { timeZone: "America/Fortaleza" })}</td>
+                    <td className="record-actions" data-label={t("Ações")}>
+                      <button className="record-action" type="button" title={t("Editar despesa")} aria-label={t("Editar despesa")} onClick={() => iniciarEdicao(despesa)}>
                         <FontAwesomeIcon icon={faPenToSquare} aria-hidden="true" />
                       </button>
-                      <button className="record-action danger" type="button" title="Excluir despesa" aria-label="Excluir despesa" onClick={() => excluirDespesa(despesa)}>
+                      <button className="record-action danger" type="button" title={t("Excluir despesa")} aria-label={t("Excluir despesa")} onClick={() => excluirDespesa(despesa)}>
                         <FontAwesomeIcon icon={faTrashCan} aria-hidden="true" />
                       </button>
                     </td>

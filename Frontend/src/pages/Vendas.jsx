@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   apiFetch,
   createId,
-  formatCurrency,
   getSessionEstablishment,
   getSessionProfile,
   getSessionUser,
@@ -10,6 +9,7 @@ import {
   saveProducts,
 } from "../data/financeStorage";
 import { API_BASE_URL } from "../data/api";
+import { useAppSettings } from "../context/AppSettingsContext";
 import {
   buscarIconesProduto,
   encontrarIconeProduto,
@@ -42,6 +42,7 @@ function itensDaVenda(venda) {
 }
 
 function ItemVendaEditor({ item, estabelecimentoId, onChange, onRemove, podeRemover }) {
+  const { t, formatCurrency, currency } = useAppSettings();
   const [sugestoes, setSugestoes] = useState([]);
   const [aberto, setAberto] = useState(false);
 
@@ -81,7 +82,7 @@ function ItemVendaEditor({ item, estabelecimentoId, onChange, onRemove, podeRemo
   return (
     <div className="sale-item-editor">
       <div className="sale-item-name-field">
-        <label htmlFor={`produto-${item.key}`}>Nome do item</label>
+        <label htmlFor={`produto-${item.key}`}>{t("Nome do item")}</label>
         <input
           id={`produto-${item.key}`}
           value={item.produto}
@@ -90,14 +91,14 @@ function ItemVendaEditor({ item, estabelecimentoId, onChange, onRemove, podeRemo
           onBlur={() => window.setTimeout(() => setAberto(false), 120)}
           autoComplete="off"
           maxLength={100}
-          placeholder="Ex.: Café coado"
+          placeholder={t("Ex.: Café coado")}
           role="combobox"
           aria-autocomplete="list"
           aria-expanded={aberto && sugestoes.length > 0}
           required
         />
         {aberto && sugestoes.length > 0 && (
-          <div className="sale-suggestions" role="listbox" aria-label="Itens já vendidos neste estabelecimento">
+          <div className="sale-suggestions" role="listbox" aria-label={t("Itens já vendidos neste estabelecimento")}>
             {sugestoes.map((sugestao) => (
               <button
                 type="button"
@@ -115,11 +116,11 @@ function ItemVendaEditor({ item, estabelecimentoId, onChange, onRemove, podeRemo
       </div>
 
       <label>
-        Quantidade
+        {t("Quantidade")}
         <div className="sale-quantity-control">
           <button
             type="button"
-            aria-label={`Diminuir quantidade de ${item.produto || "item"}`}
+            aria-label={t("Diminuir quantidade de {produto}", { produto: item.produto || t("item") })}
             disabled={Number(item.quantidade) <= 1}
             onClick={() => onChange({ quantidade: String(Math.max(1, (Number(item.quantidade) || 0) - 1)) })}
           >
@@ -135,7 +136,7 @@ function ItemVendaEditor({ item, estabelecimentoId, onChange, onRemove, podeRemo
           />
           <button
             type="button"
-            aria-label={`Aumentar quantidade de ${item.produto || "item"}`}
+            aria-label={t("Aumentar quantidade de {produto}", { produto: item.produto || t("item") })}
             onClick={() => onChange({ quantidade: String((Number(item.quantidade) || 0) + 1) })}
           >
             <FontAwesomeIcon icon={faPlus} aria-hidden="true" />
@@ -144,7 +145,7 @@ function ItemVendaEditor({ item, estabelecimentoId, onChange, onRemove, podeRemo
       </label>
 
       <label>
-        Valor unitário
+        {t("Valor unitário")} ({currency})
         <input
           type="number"
           min="0.01"
@@ -156,7 +157,7 @@ function ItemVendaEditor({ item, estabelecimentoId, onChange, onRemove, podeRemo
       </label>
 
       <div className="sale-item-subtotal">
-        <span>Subtotal</span>
+        <span>{t("Subtotal")}</span>
         <strong>{formatCurrency((Number(item.quantidade) || 0) * (Number(item.valorUnitario) || 0))}</strong>
       </div>
       <button
@@ -164,8 +165,8 @@ function ItemVendaEditor({ item, estabelecimentoId, onChange, onRemove, podeRemo
         type="button"
         onClick={onRemove}
         disabled={!podeRemover}
-        aria-label={`Remover ${item.produto || "item"}`}
-        title="Remover item"
+        aria-label={t("Remover {produto}", { produto: item.produto || t("item") })}
+        title={t("Remover item")}
       >
         <FontAwesomeIcon icon={faTrashCan} aria-hidden="true" />
       </button>
@@ -174,6 +175,7 @@ function ItemVendaEditor({ item, estabelecimentoId, onChange, onRemove, podeRemo
 }
 
 export default function Vendas({ somenteMinhas = false }) {
+  const { t, formatCurrency, formatDateTime, currency } = useAppSettings();
   const perfil = getSessionProfile();
   const proprietario = perfil === "PROPRIETARIO";
   const [vendas, setVendas] = useState([]);
@@ -438,7 +440,7 @@ export default function Vendas({ somenteMinhas = false }) {
 
   const excluirVenda = async (venda) => {
     const descricao = itensDaVenda(venda).map((item) => item.produto).join(", ");
-    if (!window.confirm(`Deseja excluir a venda de ${descricao}?`)) return;
+    if (!window.confirm(t("Deseja excluir a venda de {descricao}?", { descricao }))) return;
     setErro("");
     setSucesso("");
     try {
@@ -500,28 +502,28 @@ export default function Vendas({ somenteMinhas = false }) {
 
       <header className="sales-page-header">
         <div>
-          <h1>Vendas</h1>
-          <p>{proprietario ? "Registre e consulte as vendas dos seus estabelecimentos." : "Registre vendas e consulte as que você realizou."}</p>
+          <h1>{t("Vendas")}</h1>
+          <p>{t(proprietario ? "Registre e consulte as vendas dos seus estabelecimentos." : "Registre vendas e consulte as que você realizou.")}</p>
         </div>
       </header>
 
       <section className="panel page-panel">
         {!somenteMinhas && <div className="registration-panel">
-          <h3>{editandoId ? "Editar venda" : "Registrar venda"}</h3>
+          <h3>{t(editandoId ? "Editar venda" : "Registrar venda")}</h3>
           {proprietario && estabelecimentos.length > 1 && (
             <label className="sales-establishment-select">
-              Estabelecimento
+              {t("Estabelecimento")}
               <select value={estabelecimentoId} onChange={(event) => selecionarEstabelecimento(event.target.value)} disabled={Boolean(editandoId)}>
                 {estabelecimentos.map((estabelecimento) => <option key={estabelecimento.id} value={estabelecimento.id}>{estabelecimento.nome}</option>)}
               </select>
             </label>
           )}
 
-          <section className="product-catalog" aria-label="Catálogo de produtos">
+          <section className="product-catalog" aria-label={t("Catálogo de produtos")}>
             <div className="product-catalog-heading">
               <div>
-                <h4>Atalhos de produtos</h4>
-                <p>Toque em um produto para adicioná-lo à venda.</p>
+                <h4>{t("Atalhos de produtos")}</h4>
+                <p>{t("Toque em um produto para adicioná-lo à venda.")}</p>
               </div>
               {produtos.length > 0 && (
                 <label className="product-search">
@@ -529,16 +531,16 @@ export default function Vendas({ somenteMinhas = false }) {
                     type="search"
                     value={buscaProduto}
                     onChange={(event) => setBuscaProduto(event.target.value)}
-                    placeholder="Buscar produto"
-                    aria-label="Buscar produto"
+                    placeholder={t("Buscar produto")}
+                    aria-label={t("Buscar produto")}
                   />
                 </label>
               )}
             </div>
             {produtos.length === 0 ? (
-              <p className="product-catalog-empty">Cadastre produtos para criar atalhos de venda.</p>
+              <p className="product-catalog-empty">{t("Cadastre produtos para criar atalhos de venda.")}</p>
             ) : produtosFiltrados.length === 0 ? (
-              <p className="product-catalog-empty">Nenhum produto encontrado.</p>
+              <p className="product-catalog-empty">{t("Nenhum produto encontrado.")}</p>
             ) : (
               <div className="product-catalog-grid">
                 {produtosFiltrados.map((produto) => (
@@ -548,7 +550,7 @@ export default function Vendas({ somenteMinhas = false }) {
                       type="button"
                       disabled={Boolean(editandoId)}
                       onClick={() => adicionarProdutoAVenda(produto)}
-                      aria-label={`Adicionar ${produto.nome} por ${formatCurrency(Number(produto.preco))} à venda`}
+                      aria-label={t("Adicionar {produto} por {preco} à venda", { produto: produto.nome, preco: formatCurrency(Number(produto.preco)) })}
                     >
                       <span className="product-shortcut-icon">
                         <IconeProduto icone={produto.icone} nome={produto.nome} />
@@ -557,8 +559,8 @@ export default function Vendas({ somenteMinhas = false }) {
                       <span>{formatCurrency(Number(produto.preco))}</span>
                     </button>
                     <div className="product-card-actions">
-                      <button type="button" onClick={() => editarProduto(produto)}>Editar</button>
-                      <button type="button" onClick={() => setProdutoExclusaoPendente(produto)}>Excluir</button>
+                      <button type="button" onClick={() => editarProduto(produto)}>{t("Editar")}</button>
+                      <button type="button" onClick={() => setProdutoExclusaoPendente(produto)}>{t("Excluir")}</button>
                     </div>
                   </div>
                 ))}
@@ -567,10 +569,10 @@ export default function Vendas({ somenteMinhas = false }) {
           </section>
 
           <details className="product-management" ref={productManagementRef}>
-            <summary>{produtoEditandoId ? "Editar produto do catálogo" : "Cadastrar produto"}</summary>
+            <summary>{t(produtoEditandoId ? "Editar produto do catálogo" : "Cadastrar produto")}</summary>
             <form className="product-management-form" onSubmit={salvarProduto}>
               <label>
-                Nome do produto
+                {t("Nome do produto")}
                 <input
                   type="text"
                   value={formProduto.nome}
@@ -580,7 +582,7 @@ export default function Vendas({ somenteMinhas = false }) {
                 />
               </label>
               <label>
-                Preço de venda
+                {t("Preço de venda")} ({currency})
                 <input
                   type="number"
                   value={formProduto.preco}
@@ -591,7 +593,7 @@ export default function Vendas({ somenteMinhas = false }) {
                 />
               </label>
               <div className="product-icon-field">
-                <label htmlFor="product-icon-trigger">Ícone (opcional)</label>
+                <label htmlFor="product-icon-trigger">{t("Ícone (opcional)")}</label>
                 <div className="product-icon-picker">
                   <button
                     className="product-icon-picker-trigger"
@@ -607,24 +609,24 @@ export default function Vendas({ somenteMinhas = false }) {
                     <span className="product-icon-picker-preview">
                       <IconeProduto icone={iconeSugerido.id} />
                     </span>
-                    <span>{iconeSelecionado?.label || `${iconeSugerido.label} (sugerido)`}</span>
+                    <span>{iconeSelecionado ? t(iconeSelecionado.label) : t("{icone} (sugerido)", { icone: t(iconeSugerido.label) })}</span>
                     <FontAwesomeIcon icon={faChevronDown} aria-hidden="true" />
                   </button>
                   {seletorIconeAberto && (
-                    <div className="product-icon-picker-popover" role="dialog" aria-label="Selecionar ícone do produto">
+                    <div className="product-icon-picker-popover" role="dialog" aria-label={t("Selecionar ícone do produto")}>
                       <label className="product-icon-picker-search" htmlFor="product-icon-search">
-                        Nome do ícone
+                        {t("Nome do ícone")}
                         <input
                           autoFocus
                           id="product-icon-search"
                           type="search"
                           value={buscaIcone}
                           onChange={(event) => setBuscaIcone(event.target.value)}
-                          placeholder="Digite: frango, café, pizza..."
+                          placeholder={t("Digite: frango, café, pizza...")}
                         />
                       </label>
                       {iconesFiltrados.length > 0 ? (
-                        <div className="product-icon-picker-options" role="listbox" aria-label="Ícones disponíveis">
+                        <div className="product-icon-picker-options" role="listbox" aria-label={t("Ícones disponíveis")}>
                           {iconesFiltrados.map((icone) => (
                             <button
                               className="product-icon-option"
@@ -639,12 +641,12 @@ export default function Vendas({ somenteMinhas = false }) {
                               }}
                             >
                               <FontAwesomeIcon icon={icone.icon} aria-hidden="true" />
-                              <span>{icone.label}</span>
+                              <span>{t(icone.label)}</span>
                             </button>
                           ))}
                         </div>
                       ) : (
-                        <p className="product-icon-picker-empty">Nenhum ícone encontrado.</p>
+                        <p className="product-icon-picker-empty">{t("Nenhum ícone encontrado.")}</p>
                       )}
                       <button
                         className="product-icon-picker-clear"
@@ -655,7 +657,7 @@ export default function Vendas({ somenteMinhas = false }) {
                           setBuscaIcone("");
                         }}
                       >
-                        Usar sugestão pelo nome do produto
+                        {t("Usar sugestão pelo nome do produto")}
                       </button>
                     </div>
                   )}
@@ -663,7 +665,7 @@ export default function Vendas({ somenteMinhas = false }) {
               </div>
               <div className="product-management-actions">
                 <button className="primary-button" type="submit">
-                  {produtoEditandoId ? "Salvar produto" : "Cadastrar produto"}
+                  {t(produtoEditandoId ? "Salvar produto" : "Cadastrar produto")}
                 </button>
                 {produtoEditandoId && (
                   <button
@@ -676,7 +678,7 @@ export default function Vendas({ somenteMinhas = false }) {
                       setBuscaIcone("");
                     }}
                   >
-                    Cancelar
+                    {t("Cancelar")}
                   </button>
                 )}
               </div>
@@ -700,44 +702,44 @@ export default function Vendas({ somenteMinhas = false }) {
             <div className="sale-form-footer">
               <div className="sale-form-buttons">
                 <button className="profile-back-button" type="button" onClick={() => setItens((atuais) => [...atuais, novoItem()])}>
-                  Adicionar item
+                  {t("Adicionar item")}
                 </button>
                 <button className="primary-button" type="submit" disabled={salvando || !estabelecimentoId || itens.length === 0}>
-                  {salvando ? "Salvando..." : editandoId ? "Salvar alterações" : "Registrar venda"}
+                  {t(salvando ? "Salvando..." : editandoId ? "Salvar alterações" : "Registrar venda")}
                 </button>
               </div>
               <div className="sale-grand-total">
-                <span>Total da venda</span>
+                <span>{t("Total da venda")}</span>
                 <strong>{formatCurrency(total)}</strong>
               </div>
-              {editandoId && <button className="profile-back-button" type="button" onClick={limparFormulario}>Cancelar</button>}
+              {editandoId && <button className="profile-back-button" type="button" onClick={limparFormulario}>{t("Cancelar")}</button>}
             </div>
           </form>
-          {sucesso && <p role="status">{sucesso}</p>}
-          {erro && <p className="error-message" role="alert">{erro}</p>}
+          {sucesso && <p role="status">{t(sucesso)}</p>}
+          {erro && <p className="error-message" role="alert">{t(erro)}</p>}
         </div>}
 
-        <h3>{somenteMinhas ? "Minhas vendas" : proprietario ? "Vendas registradas" : "Minhas vendas"}</h3>
+        <h3>{t(somenteMinhas ? "Minhas vendas" : proprietario ? "Vendas registradas" : "Minhas vendas")}</h3>
         {carregando ? (
-          <p>Carregando vendas...</p>
+          <p>{t("Carregando vendas...")}</p>
         ) : vendas.length === 0 ? (
-          <p>Nenhuma venda registrada.</p>
+          <p>{t("Nenhuma venda registrada.")}</p>
         ) : (
           <div className="table-wrapper">
             <table className="responsive-table sales-table">
               <thead>
                 <tr>
-                  <th>Itens</th>
-                  <th>Total</th>
-                  <th>Data e horário</th>
-                  <th>Responsável</th>
-                  {proprietario && <th>Ações</th>}
+                  <th>{t("Itens")}</th>
+                  <th>{t("Total")}</th>
+                  <th>{t("Data e horário")}</th>
+                  <th>{t("Responsável")}</th>
+                  {proprietario && <th>{t("Ações")}</th>}
                 </tr>
               </thead>
               <tbody>
                 {vendas.map((venda) => (
                   <tr key={venda.id}>
-                    <td data-label="Itens">
+                    <td data-label={t("Itens")}>
                       <ul className="sale-item-list">
                         {itensDaVenda(venda).map((item, index) => (
                           <li key={item.id || `${venda.id}-${index}`}>
@@ -747,15 +749,15 @@ export default function Vendas({ somenteMinhas = false }) {
                         ))}
                       </ul>
                     </td>
-                    <td data-label="Total"><strong>{formatCurrency(Number(venda.total))}</strong></td>
-                    <td data-label="Data e horário">{new Date(venda.dataHora).toLocaleString("pt-BR")}</td>
-                    <td data-label="Responsável">{venda.responsavelNome ? `${venda.responsavelNome} (${venda.responsavelPerfil === "FUNCIONARIO" ? "Funcionário" : "Proprietário"})` : "Histórico anterior"}</td>
+                    <td data-label={t("Total")}><strong>{formatCurrency(Number(venda.total))}</strong></td>
+                    <td data-label={t("Data e horário")}>{formatDateTime(venda.dataHora)}</td>
+                    <td data-label={t("Responsável")}>{venda.responsavelNome ? t("{nome} ({perfil})", { nome: venda.responsavelNome, perfil: t(venda.responsavelPerfil === "FUNCIONARIO" ? "Funcionário" : "Proprietário") }) : t("Histórico anterior")}</td>
                     {proprietario && (
                       <td className="record-actions" data-label="Ações">
-                        <button className="record-action" type="button" title="Editar venda" aria-label="Editar venda" onClick={() => iniciarEdicao(venda)}>
+                        <button className="record-action" type="button" title={t("Editar venda")} aria-label={t("Editar venda")} onClick={() => iniciarEdicao(venda)}>
                           <FontAwesomeIcon icon={faPenToSquare} aria-hidden="true" />
                         </button>
-                        <button className="record-action danger" type="button" title="Excluir venda" aria-label="Excluir venda" onClick={() => excluirVenda(venda)}>
+                        <button className="record-action danger" type="button" title={t("Excluir venda")} aria-label={t("Excluir venda")} onClick={() => excluirVenda(venda)}>
                           <FontAwesomeIcon icon={faTrashCan} aria-hidden="true" />
                         </button>
                       </td>

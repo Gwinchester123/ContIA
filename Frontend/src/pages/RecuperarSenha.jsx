@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { useAppSettings } from "../context/AppSettingsContext";
 
 async function enviarRequisicao(payload) {
   const response = await fetch("/api/password-reset", {
@@ -15,6 +16,7 @@ async function enviarRequisicao(payload) {
 }
 
 export default function RecuperarSenha() {
+  const { t } = useAppSettings();
   const location = useLocation();
   const token = new URLSearchParams(location.search).get("token") || "";
   const [email, setEmail] = useState("");
@@ -57,16 +59,16 @@ export default function RecuperarSenha() {
     <main className="auth-page">
       <form className="auth-card" onSubmit={enviar}>
         <div className="brand auth-brand"><img src="/logo-contia.png" alt="ContIA" /></div>
-        <h1>{token ? "Crie uma nova senha" : "Recuperar senha"}</h1>
+        <h1>{t(token ? "Crie uma nova senha" : "Recuperar senha")}</h1>
         <p>
           {token
-            ? "Escolha uma senha segura para voltar a acessar sua conta."
-            : "Informe o e-mail cadastrado e enviaremos um link para redefinir sua senha."}
+          ? t("Escolha uma senha segura para voltar a acessar sua conta.")
+          : t("Informe o e-mail cadastrado e enviaremos um link para redefinir sua senha.")}
         </p>
 
         {!token && (
           <label>
-            E-mail cadastrado
+            {t("E-mail cadastrado")}
             <input
               type="email"
               autoComplete="email"
@@ -82,7 +84,7 @@ export default function RecuperarSenha() {
         {token && !senhaRedefinida && (
           <>
             <label>
-              Nova senha
+              {t("Nova senha")}
               <input
                 type="password"
                 autoComplete="new-password"
@@ -93,7 +95,7 @@ export default function RecuperarSenha() {
               />
             </label>
             <label>
-              Confirme a nova senha
+              {t("Confirme a nova senha")}
               <input
                 type="password"
                 autoComplete="new-password"
@@ -106,18 +108,18 @@ export default function RecuperarSenha() {
           </>
         )}
 
-        {erro && <p className="auth-error" role="alert">{erro}</p>}
-        {mensagem && <p className="auth-success" role="status">{mensagem}</p>}
+        {erro && <p className="auth-error" role="alert">{t(erro)}</p>}
+        {mensagem && <p className="auth-success" role="status">{t(mensagem)}</p>}
         {!senhaRedefinida && (
           <button className="primary-button" type="submit" disabled={carregando}>
             {carregando
-              ? "Aguarde..."
+              ? t("Aguarde...")
               : token
-                ? "Redefinir senha"
-                : "Enviar link de recuperação"}
+                ? t("Redefinir senha")
+                : t("Enviar link de recuperação")}
           </button>
         )}
-        <div className="auth-links"><Link to="/login">Voltar para o login</Link></div>
+        <div className="auth-links"><Link to="/login">{t("Voltar para o login")}</Link></div>
       </form>
     </main>
   );

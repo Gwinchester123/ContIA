@@ -2,8 +2,10 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiFetch, getSessionUser } from "../data/financeStorage";
 import { apiUrl } from "../data/api";
+import { useAppSettings } from "../context/AppSettingsContext";
 
 export default function CadastroEstabelecimento() {
+  const { t } = useAppSettings();
   const navigate = useNavigate();
 
   const [nome, setNome] = useState("");
@@ -63,35 +65,34 @@ export default function CadastroEstabelecimento() {
           <img src="/logo-contia.png" alt="ContIA" />
         </div>
 
-        <h1>Conte sobre seu negócio</h1>
+        <h1>{t("Conte sobre seu negócio")}</h1>
         <p>
-          Precisamos de algumas informações para começar a organizar suas
-          finanças.
+          {t("Precisamos de algumas informações para começar a organizar suas finanças.")}
         </p>
 
         <label>
-          Nome do estabelecimento
+          {t("Nome do estabelecimento")}
           <input
             type="text"
             value={nome}
             onChange={(event) => setNome(event.target.value)}
-            placeholder="Ex.: Espetinho do João"
+            placeholder={t("Ex.: Espetinho do João")}
             required
           />
         </label>
 
         <label>
-          Tipo de plano
+          {t("Tipo de plano")}
           <select value={plano} onChange={(event) => setPlano(event.target.value)}>
-            <option value="BASICO">Básico</option>
-            <option value="PREMIUM">Premium</option>
+            <option value="BASICO">{t("Básico")}</option>
+            <option value="PREMIUM">{t("Premium")}</option>
           </select>
         </label>
 
-        {erro && <p className="auth-error">{erro}</p>}
+        {erro && <p className="auth-error">{t(erro)}</p>}
 
         <button className="primary-button" type="submit" disabled={carregando}>
-          {carregando ? "Salvando..." : "Continuar"}
+          {t(carregando ? "Salvando..." : "Continuar")}
         </button>
       </form>
     </main>

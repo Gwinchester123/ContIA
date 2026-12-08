@@ -3,8 +3,10 @@ import { useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
 import { clearSessionUser, getSessionName } from "../data/financeStorage";
+import { useAppSettings } from "../context/AppSettingsContext";
 
 export default function AccountMenu({ profile }) {
+  const { t } = useAppSettings();
   const [aberto, setAberto] = useState(false);
   const menuRef = useRef(null);
   const navigate = useNavigate();
@@ -35,8 +37,9 @@ export default function AccountMenu({ profile }) {
         <FontAwesomeIcon className="account-chevron" icon={faChevronDown} aria-hidden="true" />
       </button>
       {aberto && <div className="account-menu-popover" role="menu">
-        {profile === "PROPRIETARIO" && <button type="button" role="menuitem" onClick={() => { setAberto(false); navigate("/dashboard/perfil"); }}>Minha conta</button>}
-        <button type="button" role="menuitem" onClick={sair}>Sair</button>
+        {profile === "PROPRIETARIO" && <button type="button" role="menuitem" onClick={() => { setAberto(false); navigate("/dashboard/perfil"); }}>{t("Minha conta")}</button>}
+        <button type="button" role="menuitem" onClick={() => { setAberto(false); navigate("/dashboard/configuracoes"); }}>{t("Configurações")}</button>
+        <button type="button" role="menuitem" onClick={sair}>{t("Sair")}</button>
       </div>}
     </div>
   );

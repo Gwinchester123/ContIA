@@ -3,10 +3,12 @@ import { useNavigate } from "react-router-dom";
 import PasswordVisibilityButton from "../components/PasswordVisibilityButton";
 import { apiFetch, clearSessionUser, getSessionUser } from "../data/financeStorage";
 import { API_BASE_URL } from "../data/api";
+import { useAppSettings } from "../context/AppSettingsContext";
 
 const API = API_BASE_URL;
 
 export default function MeuPerfil() {
+  const { t } = useAppSettings();
   const navigate = useNavigate();
   const proprietarioId = getSessionUser();
   const [estabelecimento, setEstabelecimento] = useState(null);
@@ -90,33 +92,33 @@ export default function MeuPerfil() {
 
   return (
     <section className="profile-page account-page">
-      <header className="profile-page-header"><div><h1>Minha conta</h1><p>Consulte seus dados de acesso e mantenha sua senha segura.</p></div></header>
+      <header className="profile-page-header"><div><h1>{t("Minha conta")}</h1><p>{t("Consulte seus dados de acesso e mantenha sua senha segura.")}</p></div></header>
 
       <section className="profile-form">
-        <div className="profile-form-heading"><h2>Dados da conta</h2><p>Informações usadas para identificar seu acesso ao ContIA.</p></div>
+        <div className="profile-form-heading"><h2>{t("Dados da conta")}</h2><p>{t("Informações usadas para identificar seu acesso ao ContIA.")}</p></div>
         <div className="account-identity-grid">
-          <div className="profile-field"><label>Nome do proprietário</label><input value={proprietario?.nome || ""} disabled /></div>
-          <div className="profile-field"><label>E-mail de acesso</label><input type="email" value={proprietario?.email || ""} disabled /></div>
+          <div className="profile-field"><label>{t("Nome do proprietário")}</label><input value={proprietario?.nome || ""} disabled /></div>
+          <div className="profile-field"><label>{t("E-mail de acesso")}</label><input type="email" value={proprietario?.email || ""} disabled /></div>
         </div>
       </section>
 
       <form className="profile-form" onSubmit={alterarSenha}>
-        <div className="profile-form-heading"><h2>Alterar senha</h2><p>Use no mínimo 8 caracteres. Será necessário entrar novamente após a alteração.</p></div>
+        <div className="profile-form-heading"><h2>{t("Alterar senha")}</h2><p>{t("Use no mínimo 8 caracteres. Será necessário entrar novamente após a alteração.")}</p></div>
         <div className="account-password-fields">
-          <div className="profile-field"><label htmlFor="senhaAtual">Senha atual</label><div className="password-input-wrap"><input id="senhaAtual" type={mostrarSenhas ? "text" : "password"} autoComplete="current-password" value={senhaAtual} onChange={(event) => setSenhaAtual(event.target.value)} required /><PasswordVisibilityButton visible={mostrarSenhas} onToggle={() => setMostrarSenhas((atual) => !atual)} label={mostrarSenhas ? "Ocultar senhas" : "Mostrar senhas"} /></div></div>
-          <div className="profile-field"><label htmlFor="novaSenha">Nova senha</label><input id="novaSenha" type={mostrarSenhas ? "text" : "password"} autoComplete="new-password" minLength="8" value={novaSenha} onChange={(event) => setNovaSenha(event.target.value)} required /></div>
-          <div className="profile-field"><label htmlFor="confirmarSenha">Confirmar nova senha</label><input id="confirmarSenha" type={mostrarSenhas ? "text" : "password"} autoComplete="new-password" minLength="8" value={confirmarSenha} onChange={(event) => setConfirmarSenha(event.target.value)} required /></div>
+          <div className="profile-field"><label htmlFor="senhaAtual">{t("Senha atual")}</label><div className="password-input-wrap"><input id="senhaAtual" type={mostrarSenhas ? "text" : "password"} autoComplete="current-password" value={senhaAtual} onChange={(event) => setSenhaAtual(event.target.value)} required /><PasswordVisibilityButton visible={mostrarSenhas} onToggle={() => setMostrarSenhas((atual) => !atual)} label={mostrarSenhas ? "Ocultar senhas" : "Mostrar senhas"} /></div></div>
+          <div className="profile-field"><label htmlFor="novaSenha">{t("Nova senha")}</label><input id="novaSenha" type={mostrarSenhas ? "text" : "password"} autoComplete="new-password" minLength="8" value={novaSenha} onChange={(event) => setNovaSenha(event.target.value)} required /></div>
+          <div className="profile-field"><label htmlFor="confirmarSenha">{t("Confirmar nova senha")}</label><input id="confirmarSenha" type={mostrarSenhas ? "text" : "password"} autoComplete="new-password" minLength="8" value={confirmarSenha} onChange={(event) => setConfirmarSenha(event.target.value)} required /></div>
         </div>
-        {erroSenha && <p className="auth-error" role="alert">{erroSenha}</p>}
-        <div className="profile-actions"><button className="primary-button" type="submit" disabled={salvandoSenha}>{salvandoSenha ? "Alterando..." : "Alterar senha"}</button></div>
+        {erroSenha && <p className="auth-error" role="alert">{t(erroSenha)}</p>}
+        <div className="profile-actions"><button className="primary-button" type="submit" disabled={salvandoSenha}>{t(salvandoSenha ? "Alterando..." : "Alterar senha")}</button></div>
       </form>
 
       <form className="profile-form" onSubmit={salvarEstabelecimento}>
-        <div className="profile-form-heading"><h2>Dados do estabelecimento</h2><p>Atualize o nome do seu negócio.</p></div>
-        <div className="profile-field"><label htmlFor="nomeEstabelecimento">Nome do estabelecimento</label><input id="nomeEstabelecimento" type="text" value={nomeEstabelecimento} onChange={(event) => setNomeEstabelecimento(event.target.value)} required /></div>
-        {erro && <p className="auth-error" role="alert">{erro}</p>}
-        {mensagem && <p className="profile-success" role="status">{mensagem}</p>}
-        <div className="profile-actions"><button className="primary-button" type="submit" disabled={salvando}>{salvando ? "Salvando..." : "Salvar alterações"}</button><button className="profile-back-button" type="button" onClick={() => navigate("/dashboard")}>Voltar ao dashboard</button></div>
+        <div className="profile-form-heading"><h2>{t("Dados do estabelecimento")}</h2><p>{t("Atualize o nome do seu negócio.")}</p></div>
+        <div className="profile-field"><label htmlFor="nomeEstabelecimento">{t("Nome do estabelecimento")}</label><input id="nomeEstabelecimento" type="text" value={nomeEstabelecimento} onChange={(event) => setNomeEstabelecimento(event.target.value)} required /></div>
+        {erro && <p className="auth-error" role="alert">{t(erro)}</p>}
+        {mensagem && <p className="profile-success" role="status">{t(mensagem)}</p>}
+        <div className="profile-actions"><button className="primary-button" type="submit" disabled={salvando}>{t(salvando ? "Salvando..." : "Salvar alterações")}</button><button className="profile-back-button" type="button" onClick={() => navigate("/dashboard")}>{t("Voltar ao dashboard")}</button></div>
       </form>
     </section>
   );

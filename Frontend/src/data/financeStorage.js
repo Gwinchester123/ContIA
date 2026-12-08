@@ -1,5 +1,10 @@
 const SESSION_USER_KEY = "contia-session-user";
 const STORAGE_EVENT = "contia-finance-updated";
+export const SESSION_USER_CHANGED_EVENT = "contia-session-user-changed";
+
+const notifySessionUserChanged = () => {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(SESSION_USER_CHANGED_EVENT));
+};
 
 const getSessionValue = (key) => {
   const value = localStorage.getItem(key);
@@ -36,6 +41,7 @@ export const setSessionUser = (userOrId) => {
       localStorage.removeItem("contia-session-establishment-id");
     }
   }
+  notifySessionUserChanged();
 };
 
 export const getSessionToken = () => getSessionValue("contia-session-token");
@@ -62,6 +68,7 @@ export const clearSessionUser = () => {
     localStorage.removeItem(key);
     sessionStorage.removeItem(key);
   }
+  notifySessionUserChanged();
 };
 
 const storageKey = (collection, userId = getSessionUser()) =>

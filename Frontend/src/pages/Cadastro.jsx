@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { setSessionUser } from "../data/financeStorage";
 import { apiUrl } from "../data/api";
 import PasswordVisibilityButton from "../components/PasswordVisibilityButton";
+import { useAppSettings } from "../context/AppSettingsContext";
 
 function formatarTelefone(valor) {
   const numeros = valor.replace(/\D/g, "").slice(0, 11);
@@ -19,6 +20,7 @@ function formatarTelefone(valor) {
 }
 
 export default function Cadastro() {
+  const { t } = useAppSettings();
   const navigate = useNavigate();
 
   const [nome, setNome] = useState("");
@@ -83,22 +85,22 @@ export default function Cadastro() {
           <img src="/logo-contia.png" alt="ContIA" />
         </div>
 
-        <h1>Crie sua conta</h1>
-        <p>Comece a acompanhar suas vendas e despesas.</p>
+        <h1>{t("Crie sua conta")}</h1>
+        <p>{t("Comece a acompanhar suas vendas e despesas.")}</p>
 
         <label>
-          Nome completo
+          {t("Nome completo")}
           <input
             type="text"
             value={nome}
             onChange={(event) => setNome(event.target.value)}
-            placeholder="Seu nome"
+            placeholder={t("Seu nome")}
             required
           />
         </label>
 
         <label>
-          E-mail
+          {t("E-mail")}
           <input
             type="email"
             value={email}
@@ -109,7 +111,7 @@ export default function Cadastro() {
         </label>
 
         <label>
-          Telefone
+          {t("Telefone")}
           <input
             type="tel"
             value={telefone}
@@ -122,13 +124,13 @@ export default function Cadastro() {
         </label>
 
         <label>
-          Senha
+          {t("Senha")}
           <div className="login-password-wrap">
             <input
               type={mostrarSenhas ? "text" : "password"}
               value={senha}
               onChange={(event) => setSenha(event.target.value)}
-              placeholder="Crie uma senha"
+              placeholder={t("Crie uma senha")}
               minLength={8}
               required
             />
@@ -140,26 +142,26 @@ export default function Cadastro() {
         </label>
 
         <label>
-          Confirmar senha
+          {t("Confirmar senha")}
           <div className="login-password-wrap">
             <input
               type={mostrarSenhas ? "text" : "password"}
               value={confirmarSenha}
               onChange={(event) => setConfirmarSenha(event.target.value)}
-              placeholder="Digite sua senha novamente"
+              placeholder={t("Digite sua senha novamente")}
               required
             />
           </div>
         </label>
 
-        {erro && <p className="auth-error">{erro}</p>}
+        {erro && <p className="auth-error">{t(erro)}</p>}
 
         <button className="primary-button" type="submit" disabled={carregando}>
-          {carregando ? "Criando conta..." : "Criar conta"}
+          {t(carregando ? "Criando conta..." : "Criar conta")}
         </button>
 
         <div className="auth-links">
-          <span>Já tem uma conta?</span> <Link to="/">Entrar</Link>
+          <span>{t("Já tem uma conta?")}</span> <Link to="/">{t("Entrar")}</Link>
         </div>
       </form>
     </main>

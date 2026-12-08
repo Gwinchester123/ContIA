@@ -29,8 +29,11 @@ import { aplicarAtualizacaoPwa, assinarEstadoPwa, obterEstadoPwa } from "./pwa";
 import { apiUrl } from "./data/api";
 const Funcionarios = lazy(() => import("./pages/Funcionarios"));
 const InicioFuncionario = lazy(() => import("./pages/InicioFuncionario"));
+const Configuracoes = lazy(() => import("./pages/Configuracoes"));
+import { AppSettingsProvider, useAppSettings } from "./context/AppSettingsContext";
 
 function DashboardLayout() {
+  const { t } = useAppSettings();
   const [drawerAberto, setDrawerAberto] = useState(false);
   const [profile, setProfile] = useState(getSessionProfile);
   const [premium, setPremium] = useState(false);
@@ -108,7 +111,7 @@ function DashboardLayout() {
     };
   }, [drawerAberto]);
 
-  if (verificando) return <main className="auth-page"><p>Verificando acesso...</p></main>;
+  if (verificando) return <main className="auth-page"><p>{t("Verificando acesso...")}</p></main>;
   if (!getSessionToken() || !profile) return <Navigate to="/login" replace />;
 
   return (
@@ -117,7 +120,7 @@ function DashboardLayout() {
       <button
         className="drawer-backdrop"
         type="button"
-        aria-label="Fechar menu de navegação"
+        aria-label={t("Fechar menu de navegação")}
         tabIndex={drawerAberto ? 0 : -1}
         onClick={() => setDrawerAberto(false)}
       />
@@ -129,7 +132,7 @@ function DashboardLayout() {
             type="button"
             aria-controls="dashboard-navigation"
             aria-expanded={drawerAberto}
-            aria-label={drawerAberto ? "Fechar menu" : "Abrir menu"}
+            aria-label={t(drawerAberto ? "Fechar menu" : "Abrir menu")}
             onClick={() => setDrawerAberto((aberto) => !aberto)}
           >
             <FontAwesomeIcon
@@ -138,7 +141,7 @@ function DashboardLayout() {
               aria-hidden="true"
             />
           </button>
-          <Link className="mobile-brand" to="/dashboard" aria-label="Ir para a tela inicial">
+          <Link className="mobile-brand" to="/dashboard" aria-label={t("Ir para a tela inicial")}>
             <img src="/logo-contia.png" alt="ContIA" />
           </Link>
         </div>
@@ -146,7 +149,7 @@ function DashboardLayout() {
         <main className="main">
           <div className="dashboard-topbar"><AccountMenu profile={profile} /></div>
           {erroValidacao && <p className="auth-error" role="status">{erroValidacao}</p>}
-          <Suspense fallback={<div className="route-loading" role="status">Carregando página...</div>}>
+          <Suspense fallback={<div className="route-loading" role="status">{t("Carregando página...")}</div>}>
             <Routes>
               <Route index element={isProprietario ? <Overview /> : <InicioFuncionario />} />
               <Route path="vendas" element={<Vendas />} />
@@ -155,6 +158,7 @@ function DashboardLayout() {
               {isProprietario && premium && <Route path="inteligencia-financeira" element={<InteligenciaFinanceira />} />}
               {isProprietario && <Route path="perfil" element={<MeuPerfil />} />}
               {isProprietario && <Route path="funcionarios" element={<Funcionarios />} />}
+              <Route path="configuracoes" element={<Configuracoes />} />
               <Route path="*" element={<Navigate to={isProprietario ? "/dashboard" : "/dashboard/vendas"} replace />} />
             </Routes>
           </Suspense>
@@ -166,6 +170,7 @@ function DashboardLayout() {
 }
 
 function AvisoAtualizacaoPwa() {
+  const { t } = useAppSettings();
   const [pwa, setPwa] = useState(obterEstadoPwa);
   const [adiada, setAdiada] = useState(false);
 
@@ -176,21 +181,22 @@ function AvisoAtualizacaoPwa() {
 
   if (!pwa.atualizacaoDisponivel || adiada) return null;
   return (
-    <aside className="pwa-update-banner" role="region" aria-label="Atualização do ContIA">
-      <p aria-live="polite">Uma nova versão do ContIA está pronta. Atualize quando puder salvar suas alterações.</p>
+    <aside className="pwa-update-banner" role="region" aria-label={t("Atualização do ContIA")}>
+      <p aria-live="polite">{t("Uma nova versão do ContIA está pronta. Atualize quando puder salvar suas alterações.")}</p>
       <div>
-        <button type="button" className="pwa-update-dismiss" onClick={() => setAdiada(true)}>Depois</button>
-        <button type="button" className="pwa-update-confirm" onClick={aplicarAtualizacaoPwa}>Atualizar</button>
+        <button type="button" className="pwa-update-dismiss" onClick={() => setAdiada(true)}>{t("Depois")}</button>
+        <button type="button" className="pwa-update-confirm" onClick={aplicarAtualizacaoPwa}>{t("Atualizar")}</button>
       </div>
     </aside>
   );
 }
 
-function App() {
+function AppRoutes() {
+  const { t } = useAppSettings();
   return (
     <BrowserRouter>
       <AvisoAtualizacaoPwa />
-      <Suspense fallback={<main className="auth-page"><p>Carregando página...</p></main>}>
+      <Suspense fallback={<main className="auth-page"><p>{t("Carregando página...")}</p></main>}>
         <Routes>
           <Route path="/" element={<Login />} />
           <Route path="/login" element={<Login />} />
@@ -207,6 +213,10 @@ function App() {
       </Suspense>
     </BrowserRouter>
   );
+}
+
+function App() {
+  return <AppSettingsProvider><AppRoutes /></AppSettingsProvider>;
 }
 
 export default App;

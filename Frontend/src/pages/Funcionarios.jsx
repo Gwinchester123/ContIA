@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { apiFetch, getSessionUser } from "../data/financeStorage";
 import { API_BASE_URL } from "../data/api";
+import { useAppSettings } from "../context/AppSettingsContext";
 
 const API = API_BASE_URL;
 const formularioInicial = { nome: "", email: "", senha: "", confirmarSenha: "", estabelecimentoId: "" };
 
 export default function Funcionarios() {
+  const { t } = useAppSettings();
   const [funcionarios, setFuncionarios] = useState([]);
   const [estabelecimentos, setEstabelecimentos] = useState([]);
   const [formulario, setFormulario] = useState(formularioInicial);
@@ -97,31 +99,31 @@ export default function Funcionarios() {
     } catch (error) { setErro(error.message); }
   };
 
-  const nomeEstabelecimento = (id) => estabelecimentos.find((item) => String(item.id) === String(id))?.nome || "Estabelecimento";
+  const nomeEstabelecimento = (id) => estabelecimentos.find((item) => String(item.id) === String(id))?.nome || t("Estabelecimento");
 
   return (
     <section className="panel page-panel employee-page">
       <header className="page-heading">
-        <div><h1>Funcionários</h1><p>Gerencie quem pode registrar vendas nos seus estabelecimentos.</p></div>
+        <div><h1>{t("Funcionários")}</h1><p>{t("Gerencie quem pode registrar vendas nos seus estabelecimentos.")}</p></div>
       </header>
       <form className="employee-form" onSubmit={salvar}>
-        <h2>{editandoId ? "Editar funcionário" : "Cadastrar funcionário"}</h2>
+        <h2>{t(editandoId ? "Editar funcionário" : "Cadastrar funcionário")}</h2>
         <div className="employee-form-grid">
-          <label>Nome<input value={formulario.nome} onChange={(event) => atualizarCampo("nome", event.target.value)} maxLength="100" required /></label>
-          <label>Usuário (e-mail)<input type="email" value={formulario.email} onChange={(event) => atualizarCampo("email", event.target.value)} maxLength="150" required /></label>
-          {!editandoId && <label>Estabelecimento<select value={formulario.estabelecimentoId} onChange={(event) => atualizarCampo("estabelecimentoId", event.target.value)} required><option value="">Selecione</option>{estabelecimentos.map((item) => <option key={item.id} value={item.id}>{item.nome}</option>)}</select></label>}
-          <label>{editandoId ? "Nova senha (opcional)" : "Senha"}<input type="password" value={formulario.senha} onChange={(event) => atualizarCampo("senha", event.target.value)} minLength="8" autoComplete="new-password" required={!editandoId} /></label>
-          <label>Confirmar senha<input type="password" value={formulario.confirmarSenha} onChange={(event) => atualizarCampo("confirmarSenha", event.target.value)} minLength="8" autoComplete="new-password" required={!editandoId || Boolean(formulario.senha)} /></label>
+          <label>{t("Nome")}<input value={formulario.nome} onChange={(event) => atualizarCampo("nome", event.target.value)} maxLength="100" required /></label>
+          <label>{t("Usuário (e-mail)")}<input type="email" value={formulario.email} onChange={(event) => atualizarCampo("email", event.target.value)} maxLength="150" required /></label>
+          {!editandoId && <label>{t("Estabelecimento")}<select value={formulario.estabelecimentoId} onChange={(event) => atualizarCampo("estabelecimentoId", event.target.value)} required><option value="">{t("Selecione")}</option>{estabelecimentos.map((item) => <option key={item.id} value={item.id}>{item.nome}</option>)}</select></label>}
+          <label>{t(editandoId ? "Nova senha (opcional)" : "Senha")}<input type="password" value={formulario.senha} onChange={(event) => atualizarCampo("senha", event.target.value)} minLength="8" autoComplete="new-password" required={!editandoId} /></label>
+          <label>{t("Confirmar senha")}<input type="password" value={formulario.confirmarSenha} onChange={(event) => atualizarCampo("confirmarSenha", event.target.value)} minLength="8" autoComplete="new-password" required={!editandoId || Boolean(formulario.senha)} /></label>
         </div>
-        {erro && <p className="error-message" role="alert">{erro}</p>}
-        {sucesso && <p role="status" className="employee-success">{sucesso}</p>}
-        <div className="employee-form-actions"><button className="primary-button" type="submit" disabled={salvando}>{salvando ? "Salvando..." : editandoId ? "Salvar alterações" : "Cadastrar funcionário"}</button>{editandoId && <button className="profile-back-button" type="button" onClick={cancelarEdicao}>Cancelar</button>}</div>
+        {erro && <p className="error-message" role="alert">{t(erro)}</p>}
+        {sucesso && <p role="status" className="employee-success">{t(sucesso)}</p>}
+        <div className="employee-form-actions"><button className="primary-button" type="submit" disabled={salvando}>{t(salvando ? "Salvando..." : editandoId ? "Salvar alterações" : "Cadastrar funcionário")}</button>{editandoId && <button className="profile-back-button" type="button" onClick={cancelarEdicao}>{t("Cancelar")}</button>}</div>
       </form>
 
-      <div className="employee-list-heading"><div><h2>Equipe</h2><p>{funcionarios.length} funcionário(s)</p></div></div>
-      {carregando ? <p>Carregando funcionários...</p> : funcionarios.length === 0 ? <p>Nenhum funcionário cadastrado.</p> : (
-        <div className="table-wrapper"><table className="responsive-table employee-table"><thead><tr><th>Nome</th><th>Usuário</th><th>Estabelecimento</th><th>Situação</th><th>Ações</th></tr></thead><tbody>
-          {funcionarios.map((funcionario) => <tr key={funcionario.id}><td data-label="Nome">{funcionario.nome}</td><td data-label="Usuário">{funcionario.email}</td><td data-label="Estabelecimento">{nomeEstabelecimento(funcionario.estabelecimentoId)}</td><td data-label="Situação"><span className={`employee-status ${funcionario.ativo ? "active" : "inactive"}`}>{funcionario.ativo ? "Ativo" : "Inativo"}</span></td><td className="record-actions" data-label="Ações"><button type="button" className="profile-back-button" onClick={() => iniciarEdicao(funcionario)}>Editar</button><button type="button" className="profile-back-button" onClick={() => alternarSituacao(funcionario)}>{funcionario.ativo ? "Desativar" : "Ativar"}</button></td></tr>)}
+      <div className="employee-list-heading"><div><h2>{t("Equipe")}</h2><p>{funcionarios.length} {t(funcionarios.length === 1 ? "funcionário" : "funcionários")}</p></div></div>
+      {carregando ? <p>{t("Carregando funcionários...")}</p> : funcionarios.length === 0 ? <p>{t("Nenhum funcionário cadastrado.")}</p> : (
+        <div className="table-wrapper"><table className="responsive-table employee-table"><thead><tr><th>{t("Nome")}</th><th>{t("Usuário")}</th><th>{t("Estabelecimento")}</th><th>{t("Situação")}</th><th>{t("Ações")}</th></tr></thead><tbody>
+          {funcionarios.map((funcionario) => <tr key={funcionario.id}><td data-label={t("Nome")}>{funcionario.nome}</td><td data-label={t("Usuário")}>{funcionario.email}</td><td data-label={t("Estabelecimento")}>{nomeEstabelecimento(funcionario.estabelecimentoId)}</td><td data-label={t("Situação")}><span className={`employee-status ${funcionario.ativo ? "active" : "inactive"}`}>{t(funcionario.ativo ? "Ativo" : "Inativo")}</span></td><td className="record-actions" data-label={t("Ações")}><button type="button" className="profile-back-button" onClick={() => iniciarEdicao(funcionario)}>{t("Editar")}</button><button type="button" className="profile-back-button" onClick={() => alternarSituacao(funcionario)}>{t(funcionario.ativo ? "Desativar" : "Ativar")}</button></td></tr>)}
         </tbody></table></div>
       )}
     </section>

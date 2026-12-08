@@ -16,21 +16,15 @@ import {
   YAxis,
 } from "recharts";
 import {
-  formatCurrency,
   apiFetch,
   getSessionUser,
   getExpenseBreakdown,
 } from "../data/financeStorage";
 import { apiUrl } from "../data/api";
-
-const formatarMoeda = (valor) =>
-  new Intl.NumberFormat("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-    maximumFractionDigits: 0,
-  }).format(valor);
+import { useAppSettings } from "../context/AppSettingsContext";
 
 export default function Overview() {
+  const { t, formatCurrency, formatCompactCurrency, formatDate } = useAppSettings();
   const [estabelecimento, setEstabelecimento] = useState(null);
 
   const [vendas, setVendas] = useState([]);
@@ -126,7 +120,7 @@ export default function Overview() {
         const data = new Date(`${chave}T12:00:00`);
 
         historico.pontos.push({
-          dia: data.toLocaleDateString("pt-BR", {
+          dia: formatDate(data, {
             day: "2-digit",
             month: "2-digit",
           }),
@@ -145,18 +139,18 @@ export default function Overview() {
     <>
       <header>
         <div>
-          <h1>Visão geral</h1>
+          <h1>{t("Visão geral")}</h1>
           <p>
             {estabelecimento
-              ? `Acompanhe os resultados de ${estabelecimento.nome}.`
-              : "Acompanhe os resultados do seu negócio."}
+              ? t("Acompanhe os resultados de {nome}.", { nome: estabelecimento.nome })
+              : t("Acompanhe os resultados do seu negócio.")}
           </p>
         </div>
       </header>
       <section className="cards">
         <div className="card">
           <div className="card-title">
-            <span>Faturamento total</span>
+            <span>{t("Faturamento total")}</span>
             <div className="card-icon">
               <FontAwesomeIcon icon={faSackDollar} style={{ fontSize: 16 }} aria-hidden="true" />
             </div>
@@ -165,7 +159,7 @@ export default function Overview() {
         </div>
         <div className="card">
           <div className="card-title">
-            <span>Compras e custos</span>
+            <span>{t("Compras e custos")}</span>
             <div className="card-icon">
               <FontAwesomeIcon icon={faCartShopping} style={{ fontSize: 16 }} aria-hidden="true" />
             </div>
@@ -174,7 +168,7 @@ export default function Overview() {
         </div>
         <div className="card">
           <div className="card-title">
-            <span>Outras despesas</span>
+            <span>{t("Outras despesas")}</span>
             <div className="card-icon">
               <FontAwesomeIcon icon={faCreditCard} style={{ fontSize: 16 }} aria-hidden="true" />
             </div>
@@ -183,7 +177,7 @@ export default function Overview() {
         </div>
         <div className="card">
           <div className="card-title">
-            <span>Saldo financeiro estimado</span>
+            <span>{t("Saldo financeiro estimado")}</span>
             <div className="card-icon">
               <FontAwesomeIcon icon={faChartLine} style={{ fontSize: 16 }} aria-hidden="true" />
             </div>
@@ -195,13 +189,13 @@ export default function Overview() {
         <div className="panel sales-panel">
           <div className="panel-header">
             <div>
-              <h3>Faturamento</h3>
-              <p>Histórico acumulado por data</p>
+              <h3>{t("Faturamento")}</h3>
+              <p>{t("Histórico acumulado por data")}</p>
             </div>
           </div>
           <div
             className="sales-chart"
-            aria-label="Gráfico do histórico acumulado de faturamento por data"
+            aria-label={t("Gráfico do histórico acumulado de faturamento por data")}
           >
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart
@@ -240,18 +234,14 @@ export default function Overview() {
                   axisLine={false}
                   tickLine={false}
                   tick={{ fill: "#858b86", fontSize: 12 }}
-                  tickFormatter={(valor) =>
-                    valor >= 1000
-                      ? `R$ ${(valor / 1000).toFixed(1)}k`
-                      : `R$ ${Number(valor).toFixed(0)}`
-                  }
+                  tickFormatter={formatCompactCurrency}
                 />
                 <Tooltip
                   formatter={(valor) => [
-                    formatarMoeda(valor),
-                    "Faturamento acumulado",
+                    formatCurrency(valor),
+                    t("Faturamento acumulado"),
                   ]}
-                  labelFormatter={(dia) => `Dia ${dia}`}
+                  labelFormatter={(dia) => t("Dia {dia}", { dia })}
                   contentStyle={{
                     border: "1px solid #e9ece8",
                     borderRadius: 8,
@@ -277,25 +267,25 @@ export default function Overview() {
           </div>
         </div>
         <div className="panel recent-sales">
-          <h3>Despesas recentes</h3>
+          <h3>{t("Despesas recentes")}</h3>
           <div className="table-wrapper">
             <table className="responsive-table">
               <thead>
                 <tr>
-                  <th>Descrição</th>
-                  <th>Categoria</th>
-                  <th>Valor</th>
-                  <th>Data</th>
+                  <th>{t("Descrição")}</th>
+                  <th>{t("Categoria")}</th>
+                  <th>{t("Valor")}</th>
+                  <th>{t("Data")}</th>
                 </tr>
               </thead>
               <tbody>
                 {despesasRecentes.map((despesa) => (
                   <tr key={despesa.id}>
-                    <td data-label="Descrição">{despesa.descricao}</td>
-                    <td data-label="Categoria">{despesa.categoria}</td>
-                    <td data-label="Valor">{formatCurrency(despesa.valor)}</td>
+                    <td data-label={t("Descrição")}>{despesa.descricao}</td>
+                    <td data-label={t("Categoria")}>{t(despesa.categoria)}</td>
+                    <td data-label={t("Valor")}>{formatCurrency(despesa.valor)}</td>
                     <td data-label="Data">
-                      {new Date(despesa.dataHora).toLocaleDateString("pt-BR")}
+                      {formatDate(despesa.dataHora)}
                     </td>
                   </tr>
                 ))}
