@@ -996,10 +996,15 @@ td:first-child {
 }
 
 .product-delete-dialog {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  margin: 0;
+  transform: translate(-50%, -50%);
   width: min(440px, calc(100vw - 32px));
   max-width: none;
+  max-height: calc(100dvh - 24px);
   padding: 0;
-  overflow: visible;
+  overflow-y: auto;
   border: 1px solid #e4e9e5;
   border-radius: 14px;
   background: #fff;
@@ -1881,13 +1886,70 @@ td:first-child {
     gap: 8px;
   }
 
+  .product-shortcut {
+    min-height: 108px;
+    padding-inline: 6px;
+  }
+
+  .product-card-actions button {
+    min-height: 36px;
+    padding-inline: 8px;
+  }
+
   .product-management-form {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .product-management-form input,
+  .product-search input,
+  .product-icon-picker-search input {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .product-icon-picker-trigger {
+    min-height: 44px;
+  }
+
+  .product-icon-picker-popover {
+    width: min(340px, calc(100vw - 36px));
+    max-height: min(65dvh, 360px);
+    overflow-y: auto;
+  }
+
+  .product-icon-picker-options {
+    max-height: min(34dvh, 220px);
+  }
+
+  .product-icon-option,
+  .product-icon-picker-clear {
+    min-height: 44px;
   }
 
   .product-management-actions {
     align-items: stretch;
     flex-direction: column;
+  }
+
+  .product-delete-dialog {
+    width: calc(100vw - 24px);
+    max-height: calc(100dvh - 24px);
+  }
+
+  .product-delete-dialog-content {
+    padding: 22px 18px 18px;
+  }
+
+  .product-delete-dialog-actions {
+    gap: 8px;
+  }
+
+  .product-delete-dialog-actions button {
+    flex: 1;
+    min-width: 0;
+    padding-inline: 8px;
+    font-size: 12px;
+    white-space: normal;
   }
 
   .expense-entry {
