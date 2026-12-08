@@ -77,7 +77,7 @@ test("logout removes persistent and legacy session values", () => {
 test("persists product catalogs separately by establishment and user", () => {
   withStorage(() => {
     setSessionUser("user-a");
-    const products = [{ id: "coffee", nome: "Café", preco: 5, icone: "☕" }];
+    const products = [{ id: "coffee", nome: "Café", preco: 5, icone: "coffee" }];
     saveProducts(products, "store-a");
 
     assert.deepEqual(getProducts("store-a"), products);

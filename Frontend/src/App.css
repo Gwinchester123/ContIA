@@ -859,7 +859,27 @@ td:first-child {
   place-items: center;
   border-radius: 50%;
   background: #eaf3ed;
-  font-size: 21px;
+  color: #1e6646;
+}
+
+.product-shortcut-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.product-icon-preview {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 28px;
+  color: #53675b;
+  font-size: 11px;
+}
+
+.product-icon-preview svg {
+  width: 25px;
+  height: 25px;
+  color: #1e6646;
 }
 
 .product-shortcut strong {
