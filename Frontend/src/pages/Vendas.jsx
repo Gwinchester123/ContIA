@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   apiFetch,
   createId,
@@ -6,11 +6,14 @@ import {
   getSessionEstablishment,
   getSessionProfile,
   getSessionUser,
+  getProducts,
+  saveProducts,
 } from "../data/financeStorage";
 import { API_BASE_URL } from "../data/api";
 
 const API = API_BASE_URL;
 const novoItem = () => ({ key: createId(), produto: "", quantidade: "", valorUnitario: "" });
+const FORM_PRODUTO_VAZIO = { nome: "", preco: "", icone: "" };
 
 function itensDaVenda(venda) {
   if (venda.itens?.length) return venda.itens;
@@ -92,14 +95,31 @@ function ItemVendaEditor({ item, estabelecimentoId, onChange, onRemove, podeRemo
 
       <label>
         Quantidade
-        <input
-          type="number"
-          min="1"
-          step="1"
-          value={item.quantidade}
-          onChange={(event) => onChange({ quantidade: event.target.value })}
-          required
-        />
+        <div className="sale-quantity-control">
+          <button
+            type="button"
+            aria-label={`Diminuir quantidade de ${item.produto || "item"}`}
+            disabled={Number(item.quantidade) <= 1}
+            onClick={() => onChange({ quantidade: String(Math.max(1, (Number(item.quantidade) || 0) - 1)) })}
+          >
+            −
+          </button>
+          <input
+            type="number"
+            min="1"
+            step="1"
+            value={item.quantidade}
+            onChange={(event) => onChange({ quantidade: event.target.value })}
+            required
+          />
+          <button
+            type="button"
+            aria-label={`Aumentar quantidade de ${item.produto || "item"}`}
+            onClick={() => onChange({ quantidade: String((Number(item.quantidade) || 0) + 1) })}
+          >
+            +
+          </button>
+        </div>
       </label>
 
       <label>
@@ -143,12 +163,26 @@ export default function Vendas({ somenteMinhas = false }) {
   const [vendas, setVendas] = useState([]);
   const [estabelecimentos, setEstabelecimentos] = useState([]);
   const [estabelecimentoId, setEstabelecimentoId] = useState(getSessionEstablishment());
+  const [produtos, setProdutos] = useState(() => getProducts(getSessionEstablishment()));
+  const [buscaProduto, setBuscaProduto] = useState("");
+  const [produtoEditandoId, setProdutoEditandoId] = useState(null);
+  const [formProduto, setFormProduto] = useState(FORM_PRODUTO_VAZIO);
   const [itens, setItens] = useState([novoItem()]);
   const [editandoId, setEditandoId] = useState(null);
   const [carregando, setCarregando] = useState(true);
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState("");
   const [sucesso, setSucesso] = useState("");
+  const salvandoRef = useRef(false);
+  const productManagementRef = useRef(null);
+
+  const selecionarEstabelecimento = useCallback((id) => {
+    setEstabelecimentoId(id);
+    setProdutos(getProducts(id));
+    setBuscaProduto("");
+    setProdutoEditandoId(null);
+    setFormProduto(FORM_PRODUTO_VAZIO);
+  }, []);
 
   useEffect(() => {
     let ativo = true;
@@ -165,10 +199,11 @@ export default function Vendas({ somenteMinhas = false }) {
           const dadosEstabelecimentos = await respostaEstabelecimentos.json();
           if (!ativo) return;
           setEstabelecimentos(dadosEstabelecimentos);
-          setEstabelecimentoId((atual) => {
-            const aindaExiste = dadosEstabelecimentos.some((estabelecimento) => String(estabelecimento.id) === String(atual));
-            return aindaExiste ? atual : String(dadosEstabelecimentos[0]?.id || "");
-          });
+          const atual = getSessionEstablishment();
+          const id = dadosEstabelecimentos.some((estabelecimento) => String(estabelecimento.id) === String(atual))
+            ? atual
+            : String(dadosEstabelecimentos[0]?.id || "");
+          selecionarEstabelecimento(id);
         } else {
           let id = getSessionEstablishment();
           if (!id) {
@@ -178,7 +213,7 @@ export default function Vendas({ somenteMinhas = false }) {
             id = String(usuario.estabelecimentoId || "");
           }
           if (!id) throw new Error("Nenhum estabelecimento está associado a este funcionário.");
-          if (ativo) setEstabelecimentoId(String(id));
+          if (ativo) selecionarEstabelecimento(String(id));
         }
 
         const respostaVendas = await apiFetch(`${API}/vendas`);
@@ -194,11 +229,15 @@ export default function Vendas({ somenteMinhas = false }) {
 
     carregar();
     return () => { ativo = false; };
-  }, [proprietario]);
+  }, [proprietario, selecionarEstabelecimento]);
 
   const total = useMemo(() => itens.reduce(
     (soma, item) => soma + ((Number(item.quantidade) || 0) * (Number(item.valorUnitario) || 0)), 0,
   ), [itens]);
+  const produtosFiltrados = useMemo(() => {
+    const consulta = buscaProduto.trim().toLocaleLowerCase("pt-BR");
+    return produtos.filter((produto) => produto.nome.toLocaleLowerCase("pt-BR").includes(consulta));
+  }, [buscaProduto, produtos]);
 
   const atualizarItem = (key, alteracoes) => {
     setItens((atuais) => atuais.map((item) => item.key === key ? { ...item, ...alteracoes } : item));
@@ -224,14 +263,101 @@ export default function Vendas({ somenteMinhas = false }) {
     valorUnitario: Number(item.valorUnitario),
   }));
 
+  const adicionarProdutoAVenda = (produto) => {
+    if (editandoId) return;
+    setItens((atuais) => {
+      const preenchidos = atuais.filter((item) =>
+        item.produto.trim() || item.quantidade || item.valorUnitario);
+      const existente = preenchidos.find((item) =>
+        item.produto.trim().toLocaleLowerCase("pt-BR") === produto.nome.toLocaleLowerCase("pt-BR")
+        && Number(item.valorUnitario) === Number(produto.preco));
+      if (existente) {
+        return preenchidos.map((item) => item.key === existente.key
+          ? { ...item, quantidade: String((Number(item.quantidade) || 0) + 1) }
+          : item);
+      }
+      return [...preenchidos, {
+        key: createId(),
+        produto: produto.nome,
+        quantidade: "1",
+        valorUnitario: String(produto.preco),
+      }];
+    });
+    setErro("");
+  };
+
+  const salvarProduto = (event) => {
+    event.preventDefault();
+    setErro("");
+    setSucesso("");
+    const nome = formProduto.nome.trim();
+    const preco = Number(formProduto.preco);
+    if (!nome || !Number.isFinite(preco) || preco <= 0) {
+      setErro("Informe o nome e um preço de venda maior que zero.");
+      return;
+    }
+    if (produtos.some((produto) =>
+      produto.id !== produtoEditandoId
+      && produto.nome.toLocaleLowerCase("pt-BR") === nome.toLocaleLowerCase("pt-BR"))) {
+      setErro("Já existe um produto cadastrado com esse nome.");
+      return;
+    }
+
+    const produto = {
+      id: produtoEditandoId || createId(),
+      nome,
+      preco,
+      icone: formProduto.icone.trim(),
+    };
+    const atualizados = produtoEditandoId
+      ? produtos.map((atual) => atual.id === produtoEditandoId ? produto : atual)
+      : [...produtos, produto];
+    try {
+      saveProducts(atualizados, estabelecimentoId);
+      setProdutos(atualizados);
+      setProdutoEditandoId(null);
+      setFormProduto(FORM_PRODUTO_VAZIO);
+      setSucesso(produtoEditandoId ? "Produto atualizado com sucesso." : "Produto cadastrado com sucesso.");
+    } catch (error) {
+      setErro(error.message || "Não foi possível salvar o produto.");
+    }
+  };
+
+  const editarProduto = (produto) => {
+    if (productManagementRef.current) productManagementRef.current.open = true;
+    setProdutoEditandoId(produto.id);
+    setFormProduto({ nome: produto.nome, preco: String(produto.preco), icone: produto.icone || "" });
+    setErro("");
+    setSucesso("");
+  };
+
+  const excluirProduto = (produto) => {
+    if (!window.confirm(`Deseja excluir o produto "${produto.nome}" do catálogo?`)) return;
+    const atualizados = produtos.filter((atual) => atual.id !== produto.id);
+    try {
+      saveProducts(atualizados, estabelecimentoId);
+      setProdutos(atualizados);
+      if (produtoEditandoId === produto.id) {
+        setProdutoEditandoId(null);
+        setFormProduto(FORM_PRODUTO_VAZIO);
+      }
+      setSucesso("Produto excluído do catálogo.");
+      setErro("");
+    } catch (error) {
+      setErro(error.message || "Não foi possível excluir o produto.");
+    }
+  };
+
   const salvarVenda = async (event) => {
     event.preventDefault();
     setErro("");
     setSucesso("");
+    if (salvandoRef.current) return;
     if (!estabelecimentoId) {
       setErro("Selecione um estabelecimento antes de registrar a venda.");
       return;
     }
+    salvandoRef.current = true;
     setSalvando(true);
 
     try {
@@ -251,13 +377,14 @@ export default function Vendas({ somenteMinhas = false }) {
     } catch (error) {
       setErro(error.message || "Não foi possível conectar ao servidor.");
     } finally {
+      salvandoRef.current = false;
       setSalvando(false);
     }
   };
 
   const iniciarEdicao = (venda) => {
     setEditandoId(venda.id);
-    setEstabelecimentoId(String(venda.estabelecimentoId));
+    selecionarEstabelecimento(String(venda.estabelecimentoId));
     preencherFormulario(venda);
     setErro("");
     setSucesso("");
@@ -295,11 +422,112 @@ export default function Vendas({ somenteMinhas = false }) {
           {proprietario && estabelecimentos.length > 1 && (
             <label className="sales-establishment-select">
               Estabelecimento
-              <select value={estabelecimentoId} onChange={(event) => setEstabelecimentoId(event.target.value)} disabled={Boolean(editandoId)}>
+              <select value={estabelecimentoId} onChange={(event) => selecionarEstabelecimento(event.target.value)} disabled={Boolean(editandoId)}>
                 {estabelecimentos.map((estabelecimento) => <option key={estabelecimento.id} value={estabelecimento.id}>{estabelecimento.nome}</option>)}
               </select>
             </label>
           )}
+
+          <section className="product-catalog" aria-label="Catálogo de produtos">
+            <div className="product-catalog-heading">
+              <div>
+                <h4>Atalhos de produtos</h4>
+                <p>Toque em um produto para adicioná-lo à venda.</p>
+              </div>
+              {produtos.length > 0 && (
+                <label className="product-search">
+                  <input
+                    type="search"
+                    value={buscaProduto}
+                    onChange={(event) => setBuscaProduto(event.target.value)}
+                    placeholder="Buscar produto"
+                    aria-label="Buscar produto"
+                  />
+                </label>
+              )}
+            </div>
+            {produtos.length === 0 ? (
+              <p className="product-catalog-empty">Cadastre produtos para criar atalhos de venda.</p>
+            ) : produtosFiltrados.length === 0 ? (
+              <p className="product-catalog-empty">Nenhum produto encontrado.</p>
+            ) : (
+              <div className="product-catalog-grid">
+                {produtosFiltrados.map((produto) => (
+                  <div className="product-catalog-card" key={produto.id}>
+                    <button
+                      className="product-shortcut"
+                      type="button"
+                      disabled={Boolean(editandoId)}
+                      onClick={() => adicionarProdutoAVenda(produto)}
+                      aria-label={`Adicionar ${produto.nome} por ${formatCurrency(Number(produto.preco))} à venda`}
+                    >
+                      <span className="product-shortcut-icon" aria-hidden="true">{produto.icone || "📦"}</span>
+                      <strong>{produto.nome}</strong>
+                      <span>{formatCurrency(Number(produto.preco))}</span>
+                    </button>
+                    <div className="product-card-actions">
+                      <button type="button" onClick={() => editarProduto(produto)}>Editar</button>
+                      <button type="button" onClick={() => excluirProduto(produto)}>Excluir</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <details className="product-management" ref={productManagementRef}>
+            <summary>{produtoEditandoId ? "Editar produto do catálogo" : "Cadastrar produto"}</summary>
+            <form className="product-management-form" onSubmit={salvarProduto}>
+              <label>
+                Nome do produto
+                <input
+                  type="text"
+                  value={formProduto.nome}
+                  onChange={(event) => setFormProduto((atual) => ({ ...atual, nome: event.target.value }))}
+                  maxLength={100}
+                  required
+                />
+              </label>
+              <label>
+                Preço de venda
+                <input
+                  type="number"
+                  value={formProduto.preco}
+                  onChange={(event) => setFormProduto((atual) => ({ ...atual, preco: event.target.value }))}
+                  min="0.01"
+                  step="0.01"
+                  required
+                />
+              </label>
+              <label>
+                Ícone (opcional)
+                <input
+                  type="text"
+                  value={formProduto.icone}
+                  onChange={(event) => setFormProduto((atual) => ({ ...atual, icone: event.target.value }))}
+                  maxLength={8}
+                  placeholder="Ex.: ☕"
+                />
+              </label>
+              <div className="product-management-actions">
+                <button className="primary-button" type="submit">
+                  {produtoEditandoId ? "Salvar produto" : "Cadastrar produto"}
+                </button>
+                {produtoEditandoId && (
+                  <button
+                    className="profile-back-button"
+                    type="button"
+                    onClick={() => {
+                      setProdutoEditandoId(null);
+                      setFormProduto(FORM_PRODUTO_VAZIO);
+                    }}
+                  >
+                    Cancelar
+                  </button>
+                )}
+              </div>
+            </form>
+          </details>
 
           <form onSubmit={salvarVenda}>
             <div className="sale-items-editor">

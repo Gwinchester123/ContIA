@@ -767,6 +767,209 @@ td:first-child {
   font-size: 12px;
 }
 
+.product-catalog {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.product-catalog-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.product-catalog-heading h4 {
+  margin: 0;
+  color: #25352c;
+  font-size: 14px;
+}
+
+.product-catalog-heading p,
+.product-catalog-empty {
+  margin: 4px 0 0;
+  color: #737d76;
+  font-size: 12px;
+}
+
+.product-search input,
+.product-management-form input {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  border: 1px solid #e1e6e2;
+  border-radius: 7px;
+  background: #fff;
+  padding: 0 12px;
+  color: #252a27;
+  outline: none;
+}
+
+.product-search input {
+  width: min(230px, 42vw);
+}
+
+.product-catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 10px;
+}
+
+.product-catalog-card {
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #e2eae4;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.product-shortcut {
+  display: grid;
+  min-height: 116px;
+  justify-items: center;
+  align-content: center;
+  gap: 6px;
+  padding: 12px 8px 8px;
+  border: 0;
+  background: #fbfcfb;
+  color: #25352c;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.product-shortcut:hover:not(:disabled),
+.product-shortcut:focus-visible {
+  background: #f0f7f2;
+  outline: 2px solid #6fa88e;
+  outline-offset: -2px;
+}
+
+.product-shortcut:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.product-shortcut-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 50%;
+  background: #eaf3ed;
+  font-size: 21px;
+}
+
+.product-shortcut strong {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.product-shortcut > span:last-child {
+  color: #1e6646;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.product-card-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding: 6px;
+  border-top: 1px solid #edf0ed;
+}
+
+.product-card-actions button {
+  padding: 3px;
+  border: 0;
+  background: transparent;
+  color: #53675b;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.product-card-actions button:last-child {
+  color: #b9433e;
+}
+
+.product-management {
+  margin: 0 0 16px;
+  border: 1px solid #e7ece8;
+  border-radius: 8px;
+  background: #fbfcfb;
+}
+
+.product-management summary {
+  padding: 11px 13px;
+  color: #315742;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.product-management-form {
+  display: grid;
+  grid-template-columns: minmax(180px, 2fr) minmax(130px, 1fr) minmax(130px, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+  padding: 0 12px 12px;
+}
+
+.product-management-form label {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  color: #737d76;
+  font-size: 12px;
+}
+
+.product-management-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.sale-quantity-control {
+  display: grid;
+  grid-template-columns: 32px minmax(42px, 1fr) 32px;
+  align-items: center;
+  overflow: hidden;
+  height: 40px;
+  border: 1px solid #e1e6e2;
+  border-radius: 7px;
+  background: #fff;
+}
+
+.sale-quantity-control button {
+  height: 100%;
+  border: 0;
+  background: #f5f8f6;
+  color: #315742;
+  font: inherit;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.sale-quantity-control button:disabled {
+  color: #adb6b0;
+  cursor: not-allowed;
+}
+
+.sale-quantity-control input {
+  height: 100%;
+  border: 0;
+  border-right: 1px solid #e1e6e2;
+  border-left: 1px solid #e1e6e2;
+  border-radius: 0;
+  padding: 0 4px;
+  text-align: center;
+}
+
 .sales-page-header {
   display: flex;
   align-items: flex-start;
@@ -1319,6 +1522,10 @@ td:first-child {
     grid-template-columns: minmax(0, 2fr) minmax(90px, 0.8fr) minmax(120px, 1fr);
   }
 
+  .product-management-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .expense-entry {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1452,6 +1659,29 @@ td:first-child {
   .expense-form-with-complement {
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
+  }
+
+  .product-catalog-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .product-search input {
+    width: 100%;
+  }
+
+  .product-catalog-grid {
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 8px;
+  }
+
+  .product-management-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .product-management-actions {
+    align-items: stretch;
+    flex-direction: column;
   }
 
   .expense-entry {

@@ -96,8 +96,21 @@ const getStoredCollection = (collection, userId = getSessionUser()) => {
 
 export const getSales = (userId) => getStoredCollection("vendas", userId);
 export const getExpenses = (userId) => getStoredCollection("despesas", userId);
+export const getProducts = (establishmentId, userId) => {
+  if (!establishmentId) return [];
+  const products = getStoredCollection(`produtos:${establishmentId}`, userId);
+  return Array.isArray(products) ? products : [];
+};
 export const saveSales = (sales, userId) => {
   localStorage.setItem(storageKey("vendas", userId), JSON.stringify(sales));
+  notifyFinanceChanged();
+};
+export const saveProducts = (products, establishmentId, userId) => {
+  if (!establishmentId) throw new Error("Selecione um estabelecimento para salvar os produtos.");
+  localStorage.setItem(
+    storageKey(`produtos:${establishmentId}`, userId),
+    JSON.stringify(products),
+  );
   notifyFinanceChanged();
 };
 export const saveExpenses = (expenses, userId) => {
