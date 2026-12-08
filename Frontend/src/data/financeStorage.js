@@ -179,10 +179,4 @@ export const getFinancialSummary = (sales, expenses) => {
     saldo: faturamento - compras - outras,
   };
 };
-export const formatCurrency = (value) =>
-  new Intl.NumberFormat("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-    minimumFractionDigits: 2,
-  }).format(value);
 export { STORAGE_EVENT };

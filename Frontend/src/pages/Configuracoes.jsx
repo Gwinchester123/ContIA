@@ -4,16 +4,18 @@ import { useAppSettings } from "../context/AppSettingsContext";
 
 export default function Configuracoes() {
   const { language, currency, saveSettings, t } = useAppSettings();
-  const [rascunho, setRascunho] = useState({ language, currency });
+  const [rascunho, setRascunho] = useState(null);
   const [status, setStatus] = useState("");
   const [erro, setErro] = useState("");
+  const configuracoesAtuais = rascunho || { language, currency };
 
   const salvar = (event) => {
     event.preventDefault();
     setStatus("");
     setErro("");
     try {
-      saveSettings(rascunho);
+      const saved = saveSettings(configuracoesAtuais);
+      setRascunho(saved);
       setStatus("saved");
     } catch (error) {
       setErro(error.message || "Não foi possível salvar as configurações.");
@@ -42,7 +44,7 @@ export default function Configuracoes() {
             <span>{t("Idioma")}</span>
             <select
               id="settings-language"
-              value={rascunho.language}
+              value={configuracoesAtuais.language}
               onChange={(event) => setRascunho((atual) => ({ ...atual, language: event.target.value }))}
             >
               {LANGUAGES.map((item) => <option key={item.code} value={item.code}>{item.label}</option>)}
@@ -62,7 +64,7 @@ export default function Configuracoes() {
             <span>{t("Moeda")}</span>
             <select
               id="settings-currency"
-              value={rascunho.currency}
+              value={configuracoesAtuais.currency}
               onChange={(event) => setRascunho((atual) => ({ ...atual, currency: event.target.value }))}
             >
               {CURRENCIES.map((item) => (
@@ -77,7 +79,7 @@ export default function Configuracoes() {
               <span>{t("Prévia dos valores")}</span>
               <p>{t("Como os valores aparecerão no dashboard")}</p>
             </div>
-            <strong>{formatCurrency(1250, rascunho)}</strong>
+            <strong>{formatCurrency(1250, configuracoesAtuais)}</strong>
           </div>
         </section>
 

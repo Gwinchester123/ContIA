@@ -29,8 +29,8 @@ export default function Overview() {
 
   const [vendas, setVendas] = useState([]);
   const [despesas, setDespesas] = useState([]);
-  const [carregandoFinanceiro, setCarregandoFinanceiro] = useState(true);
-  const [erroFinanceiro, setErroFinanceiro] = useState("");
+  const [, setCarregandoFinanceiro] = useState(true);
+  const [, setErroFinanceiro] = useState("");
 
   useEffect(() => {
     const proprietarioId = getSessionUser();

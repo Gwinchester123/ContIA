@@ -687,7 +687,7 @@ export default function Vendas({ somenteMinhas = false }) {
 
           <form onSubmit={salvarVenda}>
             <div className="sale-items-editor">
-              {itens.map((item, index) => (
+              {itens.map((item) => (
                 <ItemVendaEditor
                   key={item.key}
                   item={item}
