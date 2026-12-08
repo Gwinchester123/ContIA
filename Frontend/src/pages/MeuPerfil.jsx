@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import PasswordVisibilityButton from "../components/PasswordVisibilityButton";
 import { apiFetch, clearSessionUser, getSessionUser } from "../data/financeStorage";
 import { API_BASE_URL } from "../data/api";
 
@@ -102,7 +103,7 @@ export default function MeuPerfil() {
       <form className="profile-form" onSubmit={alterarSenha}>
         <div className="profile-form-heading"><h2>Alterar senha</h2><p>Use no mínimo 8 caracteres. Será necessário entrar novamente após a alteração.</p></div>
         <div className="account-password-fields">
-          <div className="profile-field"><label htmlFor="senhaAtual">Senha atual</label><div className="password-input-wrap"><input id="senhaAtual" type={mostrarSenhas ? "text" : "password"} autoComplete="current-password" value={senhaAtual} onChange={(event) => setSenhaAtual(event.target.value)} required /><button type="button" className="password-visibility" onClick={() => setMostrarSenhas((atual) => !atual)} aria-label={mostrarSenhas ? "Ocultar senhas" : "Mostrar senhas"}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>{mostrarSenhas && <path d="m4 4 16 16"/>}</svg></button></div></div>
+          <div className="profile-field"><label htmlFor="senhaAtual">Senha atual</label><div className="password-input-wrap"><input id="senhaAtual" type={mostrarSenhas ? "text" : "password"} autoComplete="current-password" value={senhaAtual} onChange={(event) => setSenhaAtual(event.target.value)} required /><PasswordVisibilityButton visible={mostrarSenhas} onToggle={() => setMostrarSenhas((atual) => !atual)} label={mostrarSenhas ? "Ocultar senhas" : "Mostrar senhas"} /></div></div>
           <div className="profile-field"><label htmlFor="novaSenha">Nova senha</label><input id="novaSenha" type={mostrarSenhas ? "text" : "password"} autoComplete="new-password" minLength="8" value={novaSenha} onChange={(event) => setNovaSenha(event.target.value)} required /></div>
           <div className="profile-field"><label htmlFor="confirmarSenha">Confirmar nova senha</label><input id="confirmarSenha" type={mostrarSenhas ? "text" : "password"} autoComplete="new-password" minLength="8" value={confirmarSenha} onChange={(event) => setConfirmarSenha(event.target.value)} required /></div>
         </div>

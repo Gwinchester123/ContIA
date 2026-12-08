@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
 import { clearSessionUser, getSessionName } from "../data/financeStorage";
 
 export default function AccountMenu({ profile }) {
@@ -30,7 +32,7 @@ export default function AccountMenu({ profile }) {
       <button className="account-menu-trigger" type="button" aria-haspopup="menu" aria-expanded={aberto} onClick={() => setAberto((atual) => !atual)}>
         <span className="account-avatar" aria-hidden="true">{iniciais}</span>
         <span className="account-user-name">{nome}</span>
-        <svg className="account-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5" /></svg>
+        <FontAwesomeIcon className="account-chevron" icon={faChevronDown} aria-hidden="true" />
       </button>
       {aberto && <div className="account-menu-popover" role="menu">
         {profile === "PROPRIETARIO" && <button type="button" role="menuitem" onClick={() => { setAberto(false); navigate("/dashboard/perfil"); }}>Minha conta</button>}

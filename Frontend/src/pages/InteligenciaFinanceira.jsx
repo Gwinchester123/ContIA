@@ -1,4 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+  faArrowTrendUp,
+  faChartColumn,
+  faCreditCard,
+  faLightbulb,
+  faTriangleExclamation,
+  faDownload,
+} from "@fortawesome/free-solid-svg-icons";
 import {
   Area,
   AreaChart,
@@ -33,14 +42,14 @@ const formatarMoedaCompacta = (valor) => new Intl.NumberFormat("pt-BR", {
 }).format(Number(valor || 0));
 
 function Icone({ tipo, className = "" }) {
-  const caminhos = {
-    vendas: <><path d="M4 18V9" /><path d="M10 18V5" /><path d="M16 18v-6" /><path d="M22 18V3" /></>,
-    despesas: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 10h18" /><path d="M16 15h2" /></>,
-    resultado: <><path d="M4 17 9 12l4 3 7-8" /><path d="M15 7h5v5" /></>,
-    alerta: <><path d="M12 3 2.8 20h18.4L12 3Z" /><path d="M12 9v4m0 3h.01" /></>,
-    ideia: <><path d="M9 18h6m-5 3h4m-2-18a7 7 0 0 0-4 12.7c.7.5 1 1.1 1 2.3h6c0-1.2.3-1.8 1-2.3A7 7 0 0 0 12 3Z" /></>,
+  const icones = {
+    vendas: faChartColumn,
+    despesas: faCreditCard,
+    resultado: faArrowTrendUp,
+    alerta: faTriangleExclamation,
+    ideia: faLightbulb,
   };
-  return <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{caminhos[tipo]}</svg>;
+  return <FontAwesomeIcon className={className} icon={icones[tipo]} aria-hidden="true" />;
 }
 
 function variacao(atual, anterior) {
@@ -181,7 +190,7 @@ export default function InteligenciaFinanceira() {
             <label><span>Até</span><input type="date" value={datas.fim} onChange={(event) => { setErro(""); setDatas((atual) => ({ ...atual, fim: event.target.value })); }} /></label>
           </div>}
           <button className="if-pdf-button" type="button" onClick={baixarPdf} disabled={baixandoPdf || carregando || !periodoValido || !estabelecimentoId}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" /></svg>
+            <FontAwesomeIcon icon={faDownload} aria-hidden="true" />
             {baixandoPdf ? "Gerando PDF..." : "Baixar relatório PDF"}
           </button>
         </div>

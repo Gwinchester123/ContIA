@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import "./App.css";
 import { BrowserRouter, Link, Navigate, Route, Routes } from "react-router-dom";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faBars, faXmark } from "@fortawesome/free-solid-svg-icons";
 
 import Sidebar from "./components/Sidebar";
 import AccountMenu from "./components/AccountMenu";
@@ -130,13 +132,11 @@ function DashboardLayout() {
             aria-label={drawerAberto ? "Fechar menu" : "Abrir menu"}
             onClick={() => setDrawerAberto((aberto) => !aberto)}
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              {drawerAberto ? (
-                <path d="m6 6 12 12M18 6 6 18" />
-              ) : (
-                <path d="M4 6h16M4 12h16M4 18h16" />
-              )}
-            </svg>
+            <FontAwesomeIcon
+              className="menu-toggle-icon"
+              icon={drawerAberto ? faXmark : faBars}
+              aria-hidden="true"
+            />
           </button>
           <Link className="mobile-brand" to="/dashboard" aria-label="Ir para a tela inicial">
             <img src="/logo-contia.png" alt="ContIA" />

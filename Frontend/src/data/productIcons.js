@@ -1,14 +1,27 @@
+import {
+  faAppleWhole,
+  faBacon,
+  faBottleWater,
+  faBreadSlice,
+  faBoxOpen,
+  faCakeCandles,
+  faDrumstickBite,
+  faFish,
+  faMugHot,
+  faPizzaSlice,
+} from "@fortawesome/free-solid-svg-icons";
+
 const PRODUCT_ICONS = [
-  { id: "chicken", label: "Frango / galinha", keywords: ["frango", "galinha", "ave", "aves", "coxa", "sobrecoxa"] },
-  { id: "meat", label: "Carne", keywords: ["carne", "bovina", "boi", "churrasco", "bife", "linguica"] },
-  { id: "fish", label: "Peixe", keywords: ["peixe", "tilapia", "salmão", "atum", "frutos do mar"] },
-  { id: "coffee", label: "Café", keywords: ["cafe", "espresso", "capuccino", "cappuccino"] },
-  { id: "bread", label: "Pão", keywords: ["pao", "padaria", "sanduiche", "torrada"] },
-  { id: "drink", label: "Bebida", keywords: ["bebida", "suco", "refrigerante", "agua", "cerveja", "refri"] },
-  { id: "pizza", label: "Pizza", keywords: ["pizza", "pizzaria", "calzone"] },
-  { id: "cake", label: "Bolo / doce", keywords: ["bolo", "doce", "torta", "brigadeiro", "sobremesa"] },
-  { id: "fruit", label: "Fruta", keywords: ["fruta", "maca", "banana", "laranja", "uva", "morango"] },
-  { id: "product", label: "Produto", keywords: ["produto", "outro", "generico"] },
+  { id: "chicken", label: "Frango / galinha", icon: faDrumstickBite, keywords: ["frango", "galinha", "ave", "aves", "coxa", "sobrecoxa"] },
+  { id: "meat", label: "Carne", icon: faBacon, keywords: ["carne", "bovina", "boi", "churrasco", "bife", "linguica"] },
+  { id: "fish", label: "Peixe", icon: faFish, keywords: ["peixe", "tilapia", "salmão", "atum", "frutos do mar"] },
+  { id: "coffee", label: "Café", icon: faMugHot, keywords: ["cafe", "espresso", "capuccino", "cappuccino"] },
+  { id: "bread", label: "Pão", icon: faBreadSlice, keywords: ["pao", "padaria", "sanduiche", "torrada"] },
+  { id: "drink", label: "Bebida", icon: faBottleWater, keywords: ["bebida", "suco", "refrigerante", "agua", "cerveja", "refri"] },
+  { id: "pizza", label: "Pizza", icon: faPizzaSlice, keywords: ["pizza", "pizzaria", "calzone"] },
+  { id: "cake", label: "Bolo / doce", icon: faCakeCandles, keywords: ["bolo", "doce", "torta", "brigadeiro", "sobremesa"] },
+  { id: "fruit", label: "Fruta", icon: faAppleWhole, keywords: ["fruta", "maca", "banana", "laranja", "uva", "morango"] },
+  { id: "product", label: "Produto", icon: faBoxOpen, keywords: ["produto", "outro", "generico"] },
 ];
 
 const normalizarBuscaIcone = (valor) => String(valor || "")
@@ -29,3 +42,6 @@ export const encontrarIconeProduto = (valor) => {
         buscado === termo || (buscado.length >= 3 && termo.startsWith(buscado)))))
   )) || null;
 };
+
+export const obterIconeProduto = (id) =>
+  PRODUCT_ICONS.find((icone) => icone.id === id) || PRODUCT_ICONS[PRODUCT_ICONS.length - 1];

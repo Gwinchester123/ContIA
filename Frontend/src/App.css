@@ -124,7 +124,9 @@ body {
   cursor: pointer;
 }
 
-.sidebar a svg {
+.sidebar a .sidebar-icon {
+  width: 18px;
+  height: 18px;
   flex-shrink: 0;
 }
 
@@ -690,15 +692,10 @@ td:first-child {
   cursor: pointer;
 }
 
-.sale-item-remove svg,
-.expense-remove-button svg {
+.sale-item-remove .svg-inline--fa,
+.expense-remove-button .svg-inline--fa {
   width: 20px;
   height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .expense-remove-button {
@@ -1197,14 +1194,9 @@ td:first-child {
   color: #a43f35;
 }
 
-.record-action svg {
+.record-action .svg-inline--fa {
   width: 16px;
   height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .error-message {
@@ -1250,7 +1242,7 @@ td:first-child {
   color: #557162;
   cursor: pointer;
 }
-.password-visibility svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.password-visibility .svg-inline--fa { width: 18px; height: 18px; }
 .password-visibility-toggle { border: 0; background: transparent; color: #347a55; font: inherit; cursor: pointer; }
 
 .profile-page-header {
@@ -1429,14 +1421,10 @@ td:first-child {
     cursor: pointer;
   }
 
-  .sidebar-close svg,
-  .menu-toggle svg {
+  .sidebar-close .sidebar-close-icon,
+  .menu-toggle .menu-toggle-icon {
     width: 21px;
     height: 21px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
   }
 
   .sidebar nav {
@@ -1985,7 +1973,7 @@ td:first-child {
   font-weight: 700;
 }
 .account-user-name { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; }
-.account-chevron { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.account-chevron { width: 16px; height: 16px; }
 .account-menu-popover {
   position: absolute;
   top: calc(100% + 8px);
@@ -2066,14 +2054,9 @@ body:has(.login-page),
   color: #557162;
   cursor: pointer;
 }
-.login-password-wrap .password-visibility svg {
+.login-password-wrap .password-visibility .svg-inline--fa {
   width: 18px;
   height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 .login-card .primary-button { min-height: 46px; }
 .login-presentation { position: relative; display: grid; align-items: center; width: auto; height: 100%; min-height: 0; margin-right: -24px; overflow: hidden; padding: clamp(40px, 8vw, 110px); background: linear-gradient(145deg, #173e31, #235d41 65%, #347a55); color: #fff; }
@@ -3015,7 +2998,7 @@ body:has(.login-page),
 }
 .pwa-install-button:hover { border-color: #a8c7b0; background: #eef6f0; }
 .pwa-install-button:focus-visible { outline: 3px solid #75a987; outline-offset: 2px; }
-.pwa-install-button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pwa-install-button .svg-inline--fa { width: 18px; height: 18px; }
 .pwa-update-banner {
   position: fixed;
   z-index: 1300;
@@ -3134,14 +3117,14 @@ body:has(.login-page),
 .if-pdf-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 39px; padding: 0 13px; border: 1px solid #1e6646; border-radius: 8px; background: #1e6646; color: #fff; font: inherit; font-size: 12px; font-weight: 650; white-space: nowrap; cursor: pointer; transition: background .16s, transform .16s; }
 .if-pdf-button:hover:not(:disabled) { transform: translateY(-1px); background: #174f36; }
 .if-pdf-button:disabled { opacity: .56; cursor: not-allowed; }
-.if-pdf-button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.if-pdf-button .svg-inline--fa { width: 16px; height: 16px; }
 .if-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; min-width: 0; }
 .if-kpi { display: grid; gap: 11px; min-width: 0; padding: 18px 20px; border: 1px solid #e7ece7; border-radius: 13px; background: #fff; box-shadow: 0 5px 18px rgba(25, 61, 45, .035); }
 .if-kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #69786e; font-size: 12px; font-weight: 600; }
 .if-kpi > strong { overflow-wrap: anywhere; color: #203a2d; font-size: clamp(22px, 2.2vw, 29px); font-weight: 700; letter-spacing: -.04em; line-height: 1.1; }
 .if-kpi > small { color: #879189; font-size: 10px; line-height: 1.4; }
 .if-icon-badge { display: inline-grid; flex: 0 0 34px; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: #eaf3ed; color: #32734e; }
-.if-icon-badge svg { width: 17px; height: 17px; }
+.if-icon-badge .svg-inline--fa { width: 17px; height: 17px; }
 .if-icon-badge.expenses { background: #fbefed; color: #b76860; }
 .if-icon-badge.result { background: #edf4ef; color: #3c7754; }
 .if-main-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(275px, .95fr); align-items: stretch; gap: 14px; min-width: 0; }
@@ -3155,7 +3138,7 @@ body:has(.login-page),
 .if-comparison-card { display: grid; gap: 7px; padding: 12px 13px; border: 1px solid #ebefeb; border-radius: 10px; background: #fbfcfb; }
 .if-comparison-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .if-comparison-top .if-icon-badge { flex-basis: 28px; width: 28px; height: 28px; border-radius: 8px; }
-.if-comparison-top .if-icon-badge svg { width: 14px; height: 14px; }
+.if-comparison-top .if-icon-badge .svg-inline--fa { width: 14px; height: 14px; }
 .if-comparison-label { flex: 1; color: #5e6f63; font-size: 11px; font-weight: 650; }
 .if-comparison-card > strong { color: #2b4234; font-size: 17px; font-weight: 680; letter-spacing: -.02em; }
 .if-comparison-base { color: #869188; font-size: 10px; }
@@ -3169,7 +3152,7 @@ body:has(.login-page),
 .if-insight.warning { border-color: #f0dfdc; background: #fffaf9; }
 .if-insight-icon { display: grid; flex: 0 0 36px; place-items: center; width: 36px; height: 36px; border-radius: 9px; background: #eaf3ed; color: #33734e; }
 .if-insight.warning .if-insight-icon { background: #f8e9e6; color: #ad615a; }
-.if-insight-icon svg { width: 18px; height: 18px; }
+.if-insight-icon .svg-inline--fa { width: 18px; height: 18px; }
 .if-insight strong { color: #526357; font-size: 12px; }
 .if-insight.warning strong { color: #a65e57; }
 .if-insight p { margin: 5px 0 0; color: #4e5f53; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }

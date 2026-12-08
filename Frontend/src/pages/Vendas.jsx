@@ -10,78 +10,25 @@ import {
   saveProducts,
 } from "../data/financeStorage";
 import { API_BASE_URL } from "../data/api";
-import { encontrarIconeProduto } from "../data/productIcons";
+import { encontrarIconeProduto, obterIconeProduto } from "../data/productIcons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+  faMinus,
+  faPenToSquare,
+  faPlus,
+  faTrashCan,
+} from "@fortawesome/free-solid-svg-icons";
 
 const API = API_BASE_URL;
 const novoItem = () => ({ key: createId(), produto: "", quantidade: "", valorUnitario: "" });
 const FORM_PRODUTO_VAZIO = { nome: "", preco: "", icone: "" };
 
-const PRODUCT_ICON_DRAWINGS = {
-  chicken: <>
-      <path d="M9 29c0-8 6-14 15-14 4 0 8 2 10 5l5-2-2 6c2 4 1 9-2 12-4 4-10 5-16 3l-3 5h-5l2-8c-3-2-4-4-4-7Z" />
-      <path d="M18 18c-2-3-1-7 2-8 2 0 3 2 3 4 2-3 5-4 7-2 2 2 0 5-3 7" />
-      <path d="m38 23 6 3-6 3M17 31c4-4 9-5 14-3M20 42v4m10-5v5m-4 0h7m-16 0h6" />
-      <circle cx="33" cy="21" r="1" fill="currentColor" stroke="none" />
-    </>,
-  meat: <>
-      <path d="M15 12c5-4 12-3 16 1l4 4c4 4 4 11 0 15l-5 5c-4 4-11 4-15 0l-4-4c-4-4-5-11-1-16l5-5Z" />
-      <path d="M18 19c4-3 9-2 12 1s4 8 1 11-8 4-11 1-4-9-2-13Z" />
-      <circle cx="39" cy="11" r="3" /><circle cx="43" cy="16" r="3" />
-      <path d="m36 17 3-3" />
-    </>,
-  fish: <>
-      <path d="M6 24s8-11 20-11c7 0 12 5 15 11-3 6-8 11-15 11C14 35 6 24 6 24Z" />
-      <path d="m6 24-4-7v14l4-7Zm17-10 5 10-5 10M32 20h.01" />
-    </>,
-  coffee: <>
-      <path d="M10 17h23v12a8 8 0 0 1-8 8h-7a8 8 0 0 1-8-8V17Z" />
-      <path d="M33 20h3a5 5 0 0 1 0 10h-4M15 12c-2-2 2-3 0-5m8 5c-2-2 2-3 0-5m8 5c-2-2 2-3 0-5M7 42h32" />
-    </>,
-  bread: <>
-      <path d="M7 21a9 9 0 0 1 18 0 9 9 0 0 1 16 5v11H3V26a9 9 0 0 1 4-5Z" />
-      <path d="M14 24v5m10-8v6m9-5v5M3 32h38" />
-    </>,
-  drink: <>
-      <path d="M19 5h10v7l4 5v22a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3V17l5-5V5Z" />
-      <path d="M19 12h10M14 26h19M23 5V2h5v3" />
-    </>,
-  pizza: <>
-      <path d="m7 7 32 9-19 27L7 7Z" />
-      <path d="m11 13 22 6M16 24l5 3m4-8 5 3m-12 9 5 3" />
-      <circle cx="18" cy="18" r="2" /><circle cx="27" cy="23" r="2" /><circle cx="22" cy="34" r="2" />
-    </>,
-  cake: <>
-      <path d="M7 25h34v15H7zM11 25V14h26v11M11 14c0-4 4-4 4-8 4 4 0 8 4 8s2-5 5-8c2 4 0 8 4 8s2-4 5-5c0 3 0 5 0 5" />
-      <path d="M15 31v3m9-3v3m9-3v3" />
-    </>,
-  fruit: <>
-      <path d="M24 15c-8-7-18 0-17 11 1 9 7 17 14 17 2 0 3-1 5-1s3 1 5 1c7 0 13-8 14-17 1-11-9-18-17-11h-4Z" />
-      <path d="M24 15c0-6 4-10 10-10-1 6-4 9-10 10ZM24 18c-4 5-5 11-4 17" />
-    </>,
-  product: <>
-      <path d="m24 4 18 10v20L24 44 6 34V14L24 4Z" />
-      <path d="m6 14 18 10 18-10M24 24v20m-9-25 18-10" />
-    </>,
-};
-
 function IconeProduto({ icone, nome, className = "" }) {
   const desenho = encontrarIconeProduto(icone)
     || encontrarIconeProduto(nome)
     || encontrarIconeProduto("product");
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 48 48"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {PRODUCT_ICON_DRAWINGS[desenho.id]}
-    </svg>
-  );
+  const opcao = obterIconeProduto(desenho.id);
+  return <FontAwesomeIcon className={className} icon={opcao.icon} aria-hidden="true" />;
 }
 
 function itensDaVenda(venda) {
@@ -171,7 +118,7 @@ function ItemVendaEditor({ item, estabelecimentoId, onChange, onRemove, podeRemo
             disabled={Number(item.quantidade) <= 1}
             onClick={() => onChange({ quantidade: String(Math.max(1, (Number(item.quantidade) || 0) - 1)) })}
           >
-            −
+            <FontAwesomeIcon icon={faMinus} aria-hidden="true" />
           </button>
           <input
             type="number"
@@ -186,7 +133,7 @@ function ItemVendaEditor({ item, estabelecimentoId, onChange, onRemove, podeRemo
             aria-label={`Aumentar quantidade de ${item.produto || "item"}`}
             onClick={() => onChange({ quantidade: String((Number(item.quantidade) || 0) + 1) })}
           >
-            +
+            <FontAwesomeIcon icon={faPlus} aria-hidden="true" />
           </button>
         </div>
       </label>
@@ -215,12 +162,7 @@ function ItemVendaEditor({ item, estabelecimentoId, onChange, onRemove, podeRemo
         aria-label={`Remover ${item.produto || "item"}`}
         title="Remover item"
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M3 6h18" />
-          <path d="M8 6V4h8v2" />
-          <path d="M19 6l-1 14H6L5 6" />
-          <path d="M10 10v6M14 10v6" />
-        </svg>
+        <FontAwesomeIcon icon={faTrashCan} aria-hidden="true" />
       </button>
     </div>
   );
@@ -680,10 +622,10 @@ export default function Vendas({ somenteMinhas = false }) {
                     {proprietario && (
                       <td className="record-actions" data-label="Ações">
                         <button className="record-action" type="button" title="Editar venda" aria-label="Editar venda" onClick={() => iniciarEdicao(venda)}>
-                          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 4 4 4M4 20l4-.8L19 8a2.8 2.8 0 0 0-4-4L4 15z" /></svg>
+                          <FontAwesomeIcon icon={faPenToSquare} aria-hidden="true" />
                         </button>
                         <button className="record-action danger" type="button" title="Excluir venda" aria-label="Excluir venda" onClick={() => excluirVenda(venda)}>
-                          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3" /></svg>
+                          <FontAwesomeIcon icon={faTrashCan} aria-hidden="true" />
                         </button>
                       </td>
                     )}

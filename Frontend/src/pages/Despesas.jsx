@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faPenToSquare, faTrashCan } from "@fortawesome/free-solid-svg-icons";
 import { apiFetch, formatCurrency, getSessionUser } from "../data/financeStorage";
 import { API_BASE_URL } from "../data/api";
 
@@ -260,12 +262,7 @@ export default function Despesas() {
                       onClick={() => setLancamentos((atuais) => atuais.filter((entry) => entry.chave !== item.chave))}
                       aria-label={`Remover lançamento ${index + 1}`}
                     >
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M3 6h18" />
-                        <path d="M8 6V4h8v2" />
-                        <path d="M19 6l-1 14H6L5 6" />
-                        <path d="M10 10v6M14 10v6" />
-                      </svg>
+                      <FontAwesomeIcon icon={faTrashCan} aria-hidden="true" />
                     </button>
                   )}
                 </fieldset>
@@ -326,10 +323,10 @@ export default function Despesas() {
                     <td data-label="Data e horário">{new Date(despesa.dataHora).toLocaleString("pt-BR", { timeZone: "America/Fortaleza" })}</td>
                     <td className="record-actions" data-label="Ações">
                       <button className="record-action" type="button" title="Editar despesa" aria-label="Editar despesa" onClick={() => iniciarEdicao(despesa)}>
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 4 4 4M4 20l4-.8L19 8a2.8 2.8 0 0 0-4-4L4 15z" /></svg>
+                        <FontAwesomeIcon icon={faPenToSquare} aria-hidden="true" />
                       </button>
                       <button className="record-action danger" type="button" title="Excluir despesa" aria-label="Excluir despesa" onClick={() => excluirDespesa(despesa)}>
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3" /></svg>
+                        <FontAwesomeIcon icon={faTrashCan} aria-hidden="true" />
                       </button>
                     </td>
                   </tr>

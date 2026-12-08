@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faDownload } from "@fortawesome/free-solid-svg-icons";
 import { assinarEstadoPwa, obterEstadoPwa, solicitarInstalacao } from "../pwa";
 
 export default function PwaInstallFooter() {
@@ -11,9 +13,7 @@ export default function PwaInstallFooter() {
   return (
     <footer className="pwa-install-footer">
       <button className="pwa-install-button" type="button" onClick={solicitarInstalacao}>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 3v11m0 0 4-4m-4 4-4-4M5 16v4h14v-4" />
-        </svg>
+        <FontAwesomeIcon icon={faDownload} aria-hidden="true" />
         <span>Instalar ContIA</span>
       </button>
     </footer>

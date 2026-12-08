@@ -1,4 +1,11 @@
 import { useEffect, useState } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+  faCartShopping,
+  faChartLine,
+  faCreditCard,
+  faSackDollar,
+} from "@fortawesome/free-solid-svg-icons";
 import {
   Area,
   AreaChart,
@@ -22,22 +29,6 @@ const formatarMoeda = (valor) =>
     currency: "BRL",
     maximumFractionDigits: 0,
   }).format(valor);
-
-const Icon = ({ children, size = 18 }) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.8"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    {children}
-  </svg>
-);
 
 export default function Overview() {
   const [estabelecimento, setEstabelecimento] = useState(null);
@@ -167,10 +158,7 @@ export default function Overview() {
           <div className="card-title">
             <span>Faturamento total</span>
             <div className="card-icon">
-              <Icon size={16}>
-                <path d="M12 2v20" />
-                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-              </Icon>
+              <FontAwesomeIcon icon={faSackDollar} style={{ fontSize: 16 }} aria-hidden="true" />
             </div>
           </div>
           <h2>{formatCurrency(resumo.faturamento)}</h2>
@@ -179,10 +167,7 @@ export default function Overview() {
           <div className="card-title">
             <span>Compras e custos</span>
             <div className="card-icon">
-              <Icon size={16}>
-                <path d="M20 12a8 8 0 1 1-2.34-5.66" />
-                <path d="M20 4v8h-8" />
-              </Icon>
+              <FontAwesomeIcon icon={faCartShopping} style={{ fontSize: 16 }} aria-hidden="true" />
             </div>
           </div>
           <h2>{formatCurrency(resumo.compras)}</h2>
@@ -191,10 +176,7 @@ export default function Overview() {
           <div className="card-title">
             <span>Outras despesas</span>
             <div className="card-icon">
-              <Icon size={16}>
-                <rect x="3" y="5" width="18" height="14" rx="2" />
-                <path d="M3 10h18" />
-              </Icon>
+              <FontAwesomeIcon icon={faCreditCard} style={{ fontSize: 16 }} aria-hidden="true" />
             </div>
           </div>
           <h2>{formatCurrency(resumo.outras)}</h2>
@@ -203,10 +185,7 @@ export default function Overview() {
           <div className="card-title">
             <span>Saldo financeiro estimado</span>
             <div className="card-icon">
-              <Icon size={16}>
-                <path d="m3 17 6-6 4 4 8-8" />
-                <path d="M15 7h6v6" />
-              </Icon>
+              <FontAwesomeIcon icon={faChartLine} style={{ fontSize: 16 }} aria-hidden="true" />
             </div>
           </div>
           <h2>{formatCurrency(resumo.saldo)}</h2>
