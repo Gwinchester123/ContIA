@@ -3,6 +3,8 @@ import "./App.css";
 import { BrowserRouter, Link, Navigate, Route, Routes } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faBars, faXmark } from "@fortawesome/free-solid-svg-icons";
+import Logo from "./components/Logo";
+import ThemeToggle from "./components/ThemeToggle";
 
 import Sidebar from "./components/Sidebar";
 import AccountMenu from "./components/AccountMenu";
@@ -39,6 +41,7 @@ function DashboardLayout() {
   const [premium, setPremium] = useState(false);
   const [verificando, setVerificando] = useState(true);
   const [erroValidacao, setErroValidacao] = useState("");
+  const [semEstabelecimento, setSemEstabelecimento] = useState(false);
   const isProprietario = profile === "PROPRIETARIO";
 
   useEffect(() => {
@@ -68,13 +71,19 @@ function DashboardLayout() {
         }
         const usuario = await resposta.json();
         let temPremium = false;
+        let semEstabelecimentoAtual = false;
         if (usuario.perfil === "PROPRIETARIO" && respostaEstabelecimentos?.ok) {
           const estabelecimentos = await respostaEstabelecimentos.json();
+          if (!Array.isArray(estabelecimentos)) {
+            throw new Error("A resposta de estabelecimentos é inválida.");
+          }
+          semEstabelecimentoAtual = estabelecimentos.length === 0;
           temPremium = estabelecimentos.some((estabelecimento) => estabelecimento.plano === "PREMIUM");
         }
         if (ativo) {
           setProfile(usuario.perfil || "");
           setPremium(temPremium);
+          setSemEstabelecimento(semEstabelecimentoAtual);
           setErroValidacao("");
           setSessionUser({ ...usuario, nome: getSessionName(), token: getSessionToken() });
         }
@@ -83,9 +92,11 @@ function DashboardLayout() {
         if (!ativo) return;
         if (getSessionToken()) {
           setProfile(getSessionProfile());
+          setSemEstabelecimento(false);
           setErroValidacao("Não foi possível validar sua sessão agora. Verifique sua conexão e tente novamente.");
         } else {
           setProfile("");
+          setSemEstabelecimento(false);
           setErroValidacao("");
         }
       })
@@ -113,6 +124,9 @@ function DashboardLayout() {
 
   if (verificando) return <main className="auth-page"><p>{t("Verificando acesso...")}</p></main>;
   if (!getSessionToken() || !profile) return <Navigate to="/login" replace />;
+  if (isProprietario && semEstabelecimento) {
+    return <Navigate to="/cadastro-estabelecimento" replace />;
+  }
 
   return (
     <div className={`container${drawerAberto ? " drawer-open" : ""}`}>
@@ -142,8 +156,9 @@ function DashboardLayout() {
             />
           </button>
           <Link className="mobile-brand" to="/dashboard" aria-label={t("Ir para a tela inicial")}>
-            <img src="/logo-contia.png" alt="ContIA" />
+            <Logo />
           </Link>
+          <ThemeToggle className="mobile-theme-toggle" />
         </div>
 
         <main className="main">

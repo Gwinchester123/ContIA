@@ -8,6 +8,10 @@
   box-sizing: border-box;
 }
 
+.sidebar-heading .theme-toggle {
+  margin-left: auto;
+}
+
 body {
   font-family: Inter, Arial, sans-serif;
   background: #f7f8f6;
@@ -45,6 +49,56 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.sidebar-heading .brand {
+  margin-bottom: 0;
+}
+
+.theme-toggle {
+  display: grid;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid #e1e6e2;
+  border-radius: 10px;
+  background: #fff;
+  color: #245544;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.theme-toggle:hover {
+  border-color: #b7cdbd;
+  background: #f2f6f3;
+}
+
+.theme-toggle:active {
+  transform: scale(0.96);
+}
+
+.theme-toggle:focus-visible {
+  outline: 3px solid #75a987;
+  outline-offset: 2px;
+}
+
+.theme-toggle .svg-inline--fa {
+  width: 17px;
+  height: 17px;
+}
+
+.auth-brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: 4px;
+}
+
+.auth-brand-row .auth-brand {
+  margin: 0;
 }
 
 .sidebar-close,
@@ -77,6 +131,10 @@ body {
   width: auto;
   height: auto;
   object-fit: contain;
+}
+
+.mobile-toolbar .mobile-theme-toggle {
+  margin-left: auto;
 }
 
 .brand-link,
@@ -2260,10 +2318,10 @@ td:first-child {
     transition: width .2s ease, box-shadow .2s ease;
   }
   .sidebar:hover, .sidebar:focus-within { width: 244px; box-shadow: 12px 0 30px rgba(24, 60, 50, .10); }
-  .sidebar-heading { justify-content: center; margin-bottom: 24px; }
+  .sidebar-heading { flex-direction: column; justify-content: center; gap: 12px; margin-bottom: 24px; }
   .sidebar .brand { width: 54px; justify-content: flex-start; overflow: hidden; margin: 0; padding: 0 5px; }
   .sidebar .brand img { max-width: 44px; }
-  .sidebar:hover .sidebar-heading, .sidebar:focus-within .sidebar-heading { justify-content: flex-start; }
+  .sidebar:hover .sidebar-heading, .sidebar:focus-within .sidebar-heading { flex-direction: row; justify-content: flex-start; }
   .sidebar:hover .brand, .sidebar:focus-within .brand { width: auto; }
   .sidebar:hover .brand img, .sidebar:focus-within .brand img { max-width: 145px; }
   .sidebar nav { width: 100%; }
@@ -3443,6 +3501,274 @@ body:has(.login-page),
 .if-loading { display: flex; align-items: center; gap: 9px; color: #718076; font-size: 12px; }
 .if-loading-dot { width: 8px; height: 8px; border-radius: 50%; background: #4e9565; box-shadow: 0 0 0 4px #e9f3eb; animation: if-pulse 1.2s ease-in-out infinite; }
 @keyframes if-pulse { 50% { box-shadow: 0 0 0 7px rgba(233, 243, 235, .25); } }
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --theme-background: #171d19;
+  --theme-surface: #202823;
+  --theme-surface-raised: #242d27;
+  --theme-surface-muted: #29342d;
+  --theme-surface-hover: #304037;
+  --theme-text: #e5ece6;
+  --theme-text-muted: #a7b2aa;
+  --theme-border: #39463d;
+  --theme-border-subtle: #303b33;
+  --theme-green: #174630;
+  --theme-green-hover: #20583b;
+  --theme-green-soft: #293e30;
+  --theme-green-text: #a4cdb0;
+  --theme-danger: #f0aaa2;
+  --theme-warning: #e6c27c;
+}
+
+html[data-theme="dark"] body,
+html[data-theme="dark"] .container,
+html[data-theme="dark"] .dashboard-shell,
+html[data-theme="dark"] .main,
+html[data-theme="dark"] .auth-page,
+html[data-theme="dark"] .login-page,
+html[data-theme="dark"]:has(.login-page),
+html[data-theme="dark"]:has(.login-page) body,
+html[data-theme="dark"]:has(.login-page) #root {
+  background: var(--theme-background);
+  color: var(--theme-text);
+}
+
+html[data-theme="dark"] .sidebar,
+html[data-theme="dark"] .mobile-toolbar,
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .profile-menu,
+html[data-theme="dark"] .account-menu-trigger,
+html[data-theme="dark"] .account-menu-popover,
+html[data-theme="dark"] .auth-card,
+html[data-theme="dark"] .profile-form,
+html[data-theme="dark"] .settings-card,
+html[data-theme="dark"] .employee-home,
+html[data-theme="dark"] .pwa-install-footer,
+html[data-theme="dark"] .pwa-update-banner,
+html[data-theme="dark"] .product-delete-dialog,
+html[data-theme="dark"] .product-catalog-card,
+html[data-theme="dark"] .sale-suggestions,
+html[data-theme="dark"] .product-icon-picker-popover,
+html[data-theme="dark"] .product-management,
+html[data-theme="dark"] .intelligence-kpi,
+html[data-theme="dark"] .intelligence-period-panel,
+html[data-theme="dark"] .intelligence-loading,
+html[data-theme="dark"] .if-kpi,
+html[data-theme="dark"] .if-card {
+  background: var(--theme-surface);
+  border-color: var(--theme-border);
+}
+
+html[data-theme="dark"] .mobile-toolbar {
+  background: rgba(23, 29, 25, 0.96);
+}
+
+html[data-theme="dark"] .expense-entry,
+html[data-theme="dark"] .sale-item-editor,
+html[data-theme="dark"] .product-shortcut,
+html[data-theme="dark"] .product-icon-picker-clear,
+html[data-theme="dark"] .product-icon-option,
+html[data-theme="dark"] .product-management-form,
+html[data-theme="dark"] .settings-preview,
+html[data-theme="dark"] .employee-form,
+html[data-theme="dark"] .sale-suggestions button,
+html[data-theme="dark"] .intelligence-category-totals > div,
+html[data-theme="dark"] .comparison-values div,
+html[data-theme="dark"] .margin-comparison-row,
+html[data-theme="dark"] .insight-item,
+html[data-theme="dark"] .day-highlight,
+html[data-theme="dark"] .intelligence-comparison-card,
+html[data-theme="dark"] .intelligence-short-insights li,
+html[data-theme="dark"] .if-comparison-card,
+html[data-theme="dark"] .if-insight {
+  background: var(--theme-surface-raised);
+  border-color: var(--theme-border-subtle);
+}
+
+html[data-theme="dark"] .card-icon,
+html[data-theme="dark"] .sidebar a.active,
+html[data-theme="dark"] .profile-avatar,
+html[data-theme="dark"] .account-avatar,
+html[data-theme="dark"] .login-profile-choice,
+html[data-theme="dark"] .login-profile-choice button.active,
+html[data-theme="dark"] .product-shortcut-icon,
+html[data-theme="dark"] .product-icon-picker-preview,
+html[data-theme="dark"] .settings-card-number,
+html[data-theme="dark"] .if-icon-badge,
+html[data-theme="dark"] .kpi-symbol,
+html[data-theme="dark"] .comparison-mark,
+html[data-theme="dark"] .insight-count,
+html[data-theme="dark"] .insight-marker,
+html[data-theme="dark"] .intelligence-live,
+html[data-theme="dark"] .intelligence-bar-track,
+html[data-theme="dark"] .if-period-chip,
+html[data-theme="dark"] .if-insight-count,
+html[data-theme="dark"] .if-change.neutral {
+  background: var(--theme-green-soft);
+  border-color: var(--theme-border);
+}
+
+html[data-theme="dark"] .expense-entry input,
+html[data-theme="dark"] .expense-entry select,
+html[data-theme="dark"] .compact-form input,
+html[data-theme="dark"] .compact-form select,
+html[data-theme="dark"] .auth-card input,
+html[data-theme="dark"] .auth-card select,
+html[data-theme="dark"] .sale-item-editor input,
+html[data-theme="dark"] .sales-establishment-select select,
+html[data-theme="dark"] .product-search input,
+html[data-theme="dark"] .product-management-form input,
+html[data-theme="dark"] .product-icon-picker-trigger,
+html[data-theme="dark"] .sale-quantity-control,
+html[data-theme="dark"] .sale-quantity-control button,
+html[data-theme="dark"] .sale-quantity-control input,
+html[data-theme="dark"] .profile-field input,
+html[data-theme="dark"] .profile-back-button,
+html[data-theme="dark"] .settings-field select,
+html[data-theme="dark"] .employee-form-grid input,
+html[data-theme="dark"] .employee-form-grid select,
+html[data-theme="dark"] .intelligence-filter-group select,
+html[data-theme="dark"] .intelligence-period-controls select,
+html[data-theme="dark"] .intelligence-period-controls input,
+html[data-theme="dark"] .if-select-field select,
+html[data-theme="dark"] .if-date-fields input {
+  background: var(--theme-surface);
+  border-color: var(--theme-border);
+  color: var(--theme-text);
+}
+
+html[data-theme="dark"] .main input:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="dark"] .main select,
+html[data-theme="dark"] .main textarea,
+html[data-theme="dark"] .auth-page input:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="dark"] .auth-page select,
+html[data-theme="dark"] .auth-page textarea {
+  background-color: var(--theme-surface);
+  color: var(--theme-text);
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #96a399;
+  opacity: 1;
+}
+
+html[data-theme="dark"] .theme-toggle,
+html[data-theme="dark"] .menu-toggle,
+html[data-theme="dark"] .sidebar-close,
+html[data-theme="dark"] .record-action {
+  background: var(--theme-surface-raised);
+  border-color: var(--theme-border);
+  color: var(--theme-text);
+}
+
+html[data-theme="dark"] .theme-toggle:hover,
+html[data-theme="dark"] .account-menu-popover button:hover,
+html[data-theme="dark"] .profile-menu button:hover,
+html[data-theme="dark"] .product-icon-option:hover,
+html[data-theme="dark"] .product-icon-option[aria-selected="true"],
+html[data-theme="dark"] .sale-suggestions button:hover,
+html[data-theme="dark"] .record-action:hover,
+html[data-theme="dark"] .profile-back-button:hover,
+html[data-theme="dark"] .product-shortcut:hover:not(:disabled),
+html[data-theme="dark"] .product-icon-picker-trigger:hover,
+html[data-theme="dark"] .sidebar-logout:hover,
+html[data-theme="dark"] .pwa-install-button:hover {
+  background: var(--theme-surface-hover);
+}
+
+html[data-theme="dark"] .main *,
+html[data-theme="dark"] .sidebar *,
+html[data-theme="dark"] .mobile-toolbar *,
+html[data-theme="dark"] .dashboard-topbar *,
+html[data-theme="dark"] .auth-page:not(.login-page) *,
+html[data-theme="dark"] .login-form-side *,
+html[data-theme="dark"] .pwa-install-footer *,
+html[data-theme="dark"] .pwa-update-banner *,
+html[data-theme="dark"] .product-delete-dialog * {
+  color: var(--theme-text);
+  border-color: var(--theme-border);
+}
+
+html[data-theme="dark"] .primary-button,
+html[data-theme="dark"] .product-delete-confirm-button,
+html[data-theme="dark"] .if-pdf-button,
+html[data-theme="dark"] .pwa-update-confirm {
+  background: var(--theme-green);
+  color: #fff;
+}
+
+html[data-theme="dark"] .primary-button:hover,
+html[data-theme="dark"] .product-delete-confirm-button:hover,
+html[data-theme="dark"] .if-pdf-button:hover:not(:disabled),
+html[data-theme="dark"] .pwa-update-confirm:hover {
+  background: var(--theme-green-hover);
+}
+
+html[data-theme="dark"] .sidebar a.active,
+html[data-theme="dark"] .status.pago,
+html[data-theme="dark"] .employee-status.active,
+html[data-theme="dark"] .if-change.positive,
+html[data-theme="dark"] .trend-good,
+html[data-theme="dark"] .profile-success,
+html[data-theme="dark"] .auth-success,
+html[data-theme="dark"] .settings-success,
+html[data-theme="dark"] .employee-success {
+  color: var(--theme-green-text);
+}
+
+html[data-theme="dark"] .sidebar a.brand-link,
+html[data-theme="dark"] .sidebar a.brand-link.active,
+html[data-theme="dark"] .sidebar a.brand-link:hover,
+html[data-theme="dark"] .sidebar a.brand-link:focus-visible {
+  background: transparent;
+  box-shadow: none;
+}
+
+html[data-theme="dark"] .status.pago,
+html[data-theme="dark"] .employee-status.active,
+html[data-theme="dark"] .if-change.positive {
+  background: var(--theme-green-soft);
+}
+
+html[data-theme="dark"] .if-change.negative,
+html[data-theme="dark"] .insight-item.alerta,
+html[data-theme="dark"] .if-insight.warning,
+html[data-theme="dark"] .product-delete-dialog-icon {
+  background: #392a28;
+}
+
+html[data-theme="dark"] .auth-error,
+html[data-theme="dark"] .error-message,
+html[data-theme="dark"] .status.pendente,
+html[data-theme="dark"] .employee-status.inactive,
+html[data-theme="dark"] .if-change.negative,
+html[data-theme="dark"] .insight-item.alerta,
+html[data-theme="dark"] .if-insight.warning,
+html[data-theme="dark"] .sale-item-remove,
+html[data-theme="dark"] .expense-remove-button,
+html[data-theme="dark"] .product-card-actions button:last-child {
+  color: var(--theme-danger);
+}
+
+html[data-theme="dark"] .status.pendente,
+html[data-theme="dark"] .employee-status.inactive {
+  background: var(--theme-surface-muted);
+}
+
+html[data-theme="dark"] .sidebar-logout:hover,
+html[data-theme="dark"] .product-management summary,
+html[data-theme="dark"] .employee-home-eyebrow,
+html[data-theme="dark"] .product-shortcut > span:last-child,
+html[data-theme="dark"] .product-icon-option .svg-inline--fa,
+html[data-theme="dark"] .product-shortcut-icon,
+html[data-theme="dark"] .product-icon-picker-preview,
+html[data-theme="dark"] .settings-card-number,
+html[data-theme="dark"] .settings-success {
+  color: var(--theme-green-text);
+}
 
 @media (max-width: 1100px) {
   .if-header { align-items: flex-start; flex-direction: column; }

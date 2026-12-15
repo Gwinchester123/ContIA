@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiFetch, getSessionUser } from "../data/financeStorage";
 import { apiUrl } from "../data/api";
+import AuthBrand from "../components/AuthBrand";
 import { useAppSettings } from "../context/AppSettingsContext";
 
 export default function CadastroEstabelecimento() {
@@ -61,9 +62,7 @@ export default function CadastroEstabelecimento() {
   return (
     <main className="auth-page">
       <form className="auth-card" onSubmit={cadastrar}>
-        <div className="brand auth-brand">
-          <img src="/logo-contia.png" alt="ContIA" />
-        </div>
+        <AuthBrand />
 
         <h1>{t("Conte sobre seu negócio")}</h1>
         <p>

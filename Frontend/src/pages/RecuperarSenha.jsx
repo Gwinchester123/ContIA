@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useAppSettings } from "../context/AppSettingsContext";
+import AuthBrand from "../components/AuthBrand";
 
 async function enviarRequisicao(payload) {
   const response = await fetch("/api/password-reset", {
@@ -58,7 +59,7 @@ export default function RecuperarSenha() {
   return (
     <main className="auth-page">
       <form className="auth-card" onSubmit={enviar}>
-        <div className="brand auth-brand"><img src="/logo-contia.png" alt="ContIA" /></div>
+        <AuthBrand />
         <h1>{t(token ? "Crie uma nova senha" : "Recuperar senha")}</h1>
         <p>
           {token

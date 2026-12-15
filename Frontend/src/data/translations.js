@@ -11,6 +11,8 @@ const MESSAGES = [
   ["Seções do ContIA", "ContIA sections", "Secciones de ContIA"],
   ["Ir para a tela inicial", "Go to home", "Ir al inicio"],
   ["Fechar menu", "Close menu", "Cerrar menú"],
+  ["Ativar modo claro", "Enable light mode", "Activar modo claro"],
+  ["Ativar modo escuro", "Enable dark mode", "Activar modo oscuro"],
   ["Abrir menu", "Open menu", "Abrir menú"],
   ["Fechar menu de navegação", "Close navigation menu", "Cerrar menú de navegación"],
   ["Minha conta", "My account", "Mi cuenta"],

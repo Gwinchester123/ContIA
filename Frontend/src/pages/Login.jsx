@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { clearSessionUser, setSessionUser } from "../data/financeStorage";
 import { API_BASE_URL } from "../data/api";
 import PasswordVisibilityButton from "../components/PasswordVisibilityButton";
+import AuthBrand from "../components/AuthBrand";
 import { useAppSettings } from "../context/AppSettingsContext";
 
 const API = API_BASE_URL;
@@ -51,7 +52,7 @@ export default function Login() {
     <main className="auth-page login-page">
       <section className="login-form-side">
         <form className="auth-card login-card" onSubmit={entrar}>
-          <div className="brand auth-brand"><img src="/logo-contia.png" alt="ContIA" /></div>
+          <AuthBrand />
           <h1>{t("Bem-vindo de volta")}</h1>
           <p>{t("Acesse o financeiro do seu negócio.")}</p>
           <label>{t("E-mail ou usuário")}<input type="text" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="voce@email.com" required /></label>

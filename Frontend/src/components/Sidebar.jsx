@@ -11,6 +11,8 @@ import {
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import { useAppSettings } from "../context/AppSettingsContext";
+import Logo from "./Logo";
+import ThemeToggle from "./ThemeToggle";
 
 const menuBase = [
   { label: 'Visão geral', path: '/dashboard', icon: faBarsProgress },
@@ -41,8 +43,9 @@ export default function Sidebar({ onNavigate, profile, premium }) {
     <aside className="sidebar" id="dashboard-navigation" aria-label={t("Navegação principal")}>
       <div className="sidebar-heading">
         <NavLink className="brand brand-link" to="/dashboard" onClick={handleNavigate} aria-label={t("Ir para a tela inicial")}>
-          <img src="/logo-contia.png" alt="ContIA" />
+          <Logo />
         </NavLink>
+        <ThemeToggle />
         <button className="sidebar-close" type="button" aria-label={t("Fechar menu")} onClick={onNavigate}>
           <FontAwesomeIcon className="sidebar-close-icon" icon={faXmark} aria-hidden="true" />
         </button>

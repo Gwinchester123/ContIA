@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { setSessionUser } from "../data/financeStorage";
 import { apiUrl } from "../data/api";
 import PasswordVisibilityButton from "../components/PasswordVisibilityButton";
+import AuthBrand from "../components/AuthBrand";
 import { useAppSettings } from "../context/AppSettingsContext";
 
 function formatarTelefone(valor) {
@@ -81,9 +82,7 @@ export default function Cadastro() {
   return (
     <main className="auth-page">
       <form className="auth-card" onSubmit={cadastrar}>
-        <div className="brand auth-brand">
-          <img src="/logo-contia.png" alt="ContIA" />
-        </div>
+        <AuthBrand />
 
         <h1>{t("Crie sua conta")}</h1>
         <p>{t("Comece a acompanhar suas vendas e despesas.")}</p>
