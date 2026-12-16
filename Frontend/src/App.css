@@ -3707,6 +3707,55 @@ html[data-theme="dark"] .pwa-update-confirm:hover {
   background: var(--theme-green-hover);
 }
 
+html[data-theme="dark"] .pwa-install-button {
+  border-color: #365438;
+  background: #111a14;
+}
+
+html[data-theme="dark"] .pwa-install-button,
+html[data-theme="dark"] .pwa-install-button * {
+  color: #5ba700;
+}
+
+html[data-theme="dark"] .pwa-install-button:hover {
+  border-color: #5ba700;
+  background: #1b281d;
+}
+
+html[data-theme="dark"] .pwa-install-button:focus-visible {
+  outline-color: #5ba700;
+}
+
+html[data-theme="dark"] .if-insight-icon,
+html[data-theme="dark"] .if-insight-icon .svg-inline--fa {
+  color: var(--theme-green-text);
+}
+
+html[data-theme="dark"] .if-insight-icon {
+  background: var(--theme-green-soft);
+}
+
+html[data-theme="dark"] .if-insight.warning .if-insight-icon,
+html[data-theme="dark"] .if-insight.warning .if-insight-icon .svg-inline--fa {
+  color: var(--theme-danger);
+}
+
+html[data-theme="dark"] .if-insight.warning .if-insight-icon {
+  background: #392a28;
+}
+
+html[data-theme="dark"] .if-insight strong {
+  color: var(--theme-green-text);
+}
+
+html[data-theme="dark"] .if-insight.warning strong {
+  color: var(--theme-danger);
+}
+
+html[data-theme="dark"] .if-insight p {
+  color: var(--theme-text);
+}
+
 html[data-theme="dark"] .sidebar a.active,
 html[data-theme="dark"] .status.pago,
 html[data-theme="dark"] .employee-status.active,
