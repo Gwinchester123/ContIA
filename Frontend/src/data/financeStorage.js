@@ -138,6 +138,29 @@ const renewSession = (expected) => {
   return promise;
 };
 
+// A página de entrada aceita visitantes. Um 401 aqui não deve redirecionar
+// para /login novamente como acontece em uma requisição do painel.
+export const restoreSession = async () => {
+  const expected = revision();
+  const current = await renewSession(expected);
+  checkRevision(expected);
+  const response = current.status === 204
+    ? await cookieFetch(apiUrl("/auth/me"))
+    : current.clone();
+  checkRevision(expected);
+  if (response.status === 401 || response.status === 403) {
+    if (getSessionUser()) clearSessionUser();
+    return null;
+  }
+  if (!response.ok) throw new Error("Não foi possível validar a sessão.");
+  const account = await response.json();
+  checkRevision(expected);
+  if (!account.id || !["PROPRIETARIO", "FUNCIONARIO"].includes(account.perfil)) {
+    throw new Error("Resposta de sessão inválida.");
+  }
+  return account;
+};
+
 export const apiFetch = async (url, options = {}) => {
   const expected = revision();
   const response = await cookieFetch(url, options);

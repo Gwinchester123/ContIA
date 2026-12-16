@@ -5,6 +5,7 @@ import {
   getProducts,
   getSessionProfile,
   removeLegacyToken,
+  restoreSession,
   apiFetch,
   cookieFetch,
   logout,
@@ -61,6 +62,43 @@ const withStorage = (run) => {
     globalThis.window = windowAnterior;
   }
 };
+
+test("reabrir o site valida os cookies, renova só quando necessário e aceita visitantes", async (t) => {
+  const storage = globalThis.localStorage;
+  const session = globalThis.sessionStorage;
+  globalThis.localStorage = new MemoryStorage();
+  globalThis.sessionStorage = new MemoryStorage();
+  t.after(() => {
+    globalThis.localStorage = storage;
+    globalThis.sessionStorage = session;
+  });
+  const owner = { id: 42, perfil: "PROPRIETARIO" };
+  const employee = { id: 7, perfil: "FUNCIONARIO", estabelecimentoId: 9 };
+  const responses = [
+    Response.json(owner),
+    new Response(null, { status: 401 }),
+    new Response(null, { status: 204 }),
+    Response.json(employee),
+    new Response(null, { status: 401 }),
+    new Response(null, { status: 401 }),
+  ];
+  const calls = [];
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    assert.equal(options.credentials, "include");
+    calls.push(url);
+    return responses.shift();
+  });
+  const me = apiUrl("/auth/me");
+  const refresh = apiUrl("/auth/refresh");
+  assert.deepEqual(await restoreSession(), owner);
+  assert.deepEqual(calls, [me]);
+  assert.deepEqual(await restoreSession(), employee);
+  assert.deepEqual(calls, [me, me, refresh, me]);
+  setSessionUser(employee);
+  assert.equal(await restoreSession(), null);
+  assert.equal(getSessionProfile(), "");
+  assert.deepEqual(calls, [me, me, refresh, me, me, refresh]);
+});
 
 test("persists profile without storing the access token", () => {
   withStorage((localStorage, sessionStorage) => {
