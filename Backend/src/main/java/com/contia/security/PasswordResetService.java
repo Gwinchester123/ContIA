@@ -24,6 +24,7 @@ import com.contia.security.PasswordResetToken.ResetUserType;
 
 @Service
 public class PasswordResetService {
+    private final RefreshTokenRepository refreshTokens;
     private static final int TOKEN_BYTES = 32;
     private static final int TOKEN_LIFETIME_MINUTES = 30;
     private static final int MAX_BCRYPT_PASSWORD_BYTES = 72;
@@ -34,8 +35,9 @@ public class PasswordResetService {
     private final PasswordEncoder passwordEncoder;
     private final SecureRandom secureRandom = new SecureRandom();
 
-    public PasswordResetService(PasswordResetTokenRepository tokens, ProprietarioRepository proprietarios,
+    public PasswordResetService(RefreshTokenRepository refreshTokens, PasswordResetTokenRepository tokens, ProprietarioRepository proprietarios,
             FuncionarioRepository funcionarios, PasswordEncoder passwordEncoder) {
+        this.refreshTokens = refreshTokens;
         this.tokens = tokens;
         this.proprietarios = proprietarios;
         this.funcionarios = funcionarios;
@@ -85,6 +87,7 @@ public class PasswordResetService {
             account.setSenha(passwordEncoder.encode(newPassword));
             funcionarios.save(account);
         }
+        refreshTokens.revogarTodos(PerfilAcesso.valueOf(token.getUserType().name()), token.getUserId(), Instant.now());
         tokens.deleteByUserTypeAndUserId(token.getUserType(), token.getUserId());
     }
 

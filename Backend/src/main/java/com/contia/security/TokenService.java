@@ -4,6 +4,12 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Base64;
 import java.util.UUID;
+import java.util.Date;
+import com.nimbusds.jose.*;
+import com.nimbusds.jose.crypto.MACSigner;
+import com.nimbusds.jose.crypto.MACVerifier;
+import com.nimbusds.jwt.JWTClaimsSet;
+import com.nimbusds.jwt.SignedJWT;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -14,13 +20,13 @@ import org.springframework.stereotype.Service;
 @Service
 public class TokenService {
 	private static final long TOKEN_LIFETIME_MILLIS = 86_400_000L;
-	private static final long SESSION_TOKEN_LIFETIME_MILLIS = 28_800_000L;
+	private static final long SESSION_TOKEN_LIFETIME_MILLIS = 120_000L;
 	private final byte[] secret;
 
 	public TokenService(@Value("${contia.jwt.secret}") String secret) {
 		this.secret = secret.getBytes(StandardCharsets.UTF_8);
-		if (this.secret.length < 32) {
-			throw new IllegalStateException("CONTIA_JWT_SECRET must contain at least 32 characters.");
+		if (secret.isBlank() || this.secret.length < 32) {
+			throw new IllegalStateException("CONTIA_JWT_SECRET must contain at least 32 bytes.");
 		}
 	}
 
@@ -61,32 +67,41 @@ public class TokenService {
 		if (usuario.perfil() == PerfilAcesso.PROPRIETARIO && usuario.estabelecimentoId() != null) {
 			throw new IllegalArgumentException("An owner session cannot include an employee establishment.");
 		}
-		String establishmentId = usuario.estabelecimentoId() == null ? "" : usuario.estabelecimentoId().toString();
-		String payload = String.join(":", "session", usuario.id().toString(), usuario.perfil().name(),
-				establishmentId, Long.toString(expiresAtMillis), credentialFingerprint(passwordHash));
-		return encodeSignedPayload(payload);
+		try {
+			var claims = new JWTClaimsSet.Builder()
+					.subject(usuario.id().toString())
+					.issuer("contia")
+					.jwtID(UUID.randomUUID().toString())
+					.issueTime(new Date())
+					.expirationTime(new Date(expiresAtMillis))
+					.claim("perfil", usuario.perfil().name())
+					.claim("estabelecimento", usuario.estabelecimentoId())
+					.claim("credencial", credentialFingerprint(passwordHash))
+					.build();
+			var jwt = new SignedJWT(new JWSHeader(JWSAlgorithm.HS256), claims);
+			jwt.sign(new MACSigner(secret));
+			return jwt.serialize();
+		} catch (JOSEException ex) {
+			throw new IllegalStateException(ex);
+		}
 	}
 
 	public SessionClaims verifySessionToken(String token) {
-		String payload = decodeSignedPayload(token);
-		String[] claims = payload.split(":", -1);
-		if (claims.length != 6 || !"session".equals(claims[0])) {
-			throw new IllegalArgumentException("Invalid session token.");
-		}
+		if (token == null || token.isBlank()) throw new IllegalArgumentException("Missing access token");
 		try {
-			Long id = Long.valueOf(claims[1]);
-			PerfilAcesso perfil = PerfilAcesso.valueOf(claims[2]);
-			Long establishmentId = claims[3].isEmpty() ? null : Long.valueOf(claims[3]);
-			long expiresAtMillis = Long.parseLong(claims[4]);
-			if (id <= 0 || expiresAtMillis <= System.currentTimeMillis()
-					|| (perfil == PerfilAcesso.FUNCIONARIO
-							&& (establishmentId == null || establishmentId <= 0))
-					|| (perfil == PerfilAcesso.PROPRIETARIO && establishmentId != null)) {
-				throw new IllegalArgumentException("Expired or invalid session token.");
+			var jwt = SignedJWT.parse(token);
+			if (!JWSAlgorithm.HS256.equals(jwt.getHeader().getAlgorithm()) || !jwt.verify(new MACVerifier(secret))) {
+				throw new IllegalArgumentException("Invalid signature");
 			}
-			return new SessionClaims(id, perfil, establishmentId, claims[5]);
-		} catch (IllegalArgumentException exception) {
-			throw new IllegalArgumentException("Invalid session token.", exception);
+			var claims = jwt.getJWTClaimsSet();
+			if (!"contia".equals(claims.getIssuer()) || claims.getExpirationTime() == null
+					|| !claims.getExpirationTime().after(new Date())) {
+				throw new IllegalArgumentException("Invalid or expired access token");
+			}
+			return new SessionClaims(Long.valueOf(claims.getSubject()), PerfilAcesso.valueOf(claims.getStringClaim("perfil")),
+					claims.getLongClaim("estabelecimento"), claims.getStringClaim("credencial"));
+		} catch (java.text.ParseException | JOSEException ex) {
+			throw new IllegalArgumentException("Invalid access token", ex);
 		}
 	}
 
@@ -97,25 +112,13 @@ public class TokenService {
 						credentialFingerprint(passwordHash).getBytes(StandardCharsets.US_ASCII));
 	}
 
-	private String credentialFingerprint(String passwordHash) {
+	String credentialFingerprint(String passwordHash) {
 		return Base64.getUrlEncoder().withoutPadding()
 				.encodeToString(sign("credential:" + passwordHash));
 	}
 
-	private String encodeSignedPayload(String payload) {
-		String encodedPayload = Base64.getUrlEncoder().withoutPadding()
-				.encodeToString(payload.getBytes(StandardCharsets.UTF_8));
-		return encodedPayload + "." + Base64.getUrlEncoder().withoutPadding()
-				.encodeToString(sign(encodedPayload));
-	}
-
-	private String decodeSignedPayload(String token) {
-		if (token == null) throw new IllegalArgumentException("Invalid session token.");
-		String[] parts = token.split("\\.", -1);
-		if (parts.length != 2 || !MessageDigest.isEqual(sign(parts[0]), decode(parts[1]))) {
-			throw new IllegalArgumentException("Invalid session token.");
-		}
-		return new String(decode(parts[0]), StandardCharsets.UTF_8);
+	String derivar(String dominio, String valor) {
+		return Base64.getUrlEncoder().withoutPadding().encodeToString(sign(dominio + ":" + valor));
 	}
 
 	private byte[] sign(String value) {

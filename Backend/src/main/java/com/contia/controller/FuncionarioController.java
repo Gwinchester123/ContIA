@@ -2,7 +2,9 @@ package com.contia.controller;
 
 import com.contia.model.Funcionario;
 import com.contia.security.PerfilAcesso;
-import com.contia.security.SessaoTokenService;
+import com.contia.security.Sessoes;
+import com.contia.security.Limites;
+import jakarta.servlet.http.HttpServletResponse;
 import com.contia.security.UsuarioAutenticado;
 import com.contia.service.FuncionarioService;
 import org.springframework.http.HttpStatus;
@@ -16,11 +18,13 @@ import java.util.List;
 @RequestMapping("/api/funcionarios")
 public class FuncionarioController {
     private final FuncionarioService funcionarioService;
-    private final SessaoTokenService tokenService;
+    private final Sessoes sessoes;
+    private final Limites limites;
 
-    public FuncionarioController(FuncionarioService funcionarioService, SessaoTokenService tokenService) {
+    public FuncionarioController(FuncionarioService funcionarioService, Sessoes sessoes, Limites limites) {
+        this.limites = limites;
         this.funcionarioService = funcionarioService;
-        this.tokenService = tokenService;
+        this.sessoes = sessoes;
     }
 
     @PostMapping
@@ -58,13 +62,16 @@ public class FuncionarioController {
     }
 
     @PostMapping("/login")
-    public LoginResposta login(@RequestBody LoginRequest request) {
+    public LoginResposta login(@RequestBody LoginRequest request, HttpServletResponse response) {
+        limites.limparSeNecessario();
+        String reserva = limites.login(request.email(), PerfilAcesso.FUNCIONARIO);
         Funcionario funcionario = funcionarioService.autenticar(request.email(), request.senha());
+        limites.sucesso(reserva);
         UsuarioAutenticado usuario = new UsuarioAutenticado(funcionario.getId(), PerfilAcesso.FUNCIONARIO,
                 funcionario.getEstabelecimento().getId());
+        sessoes.iniciar(usuario, funcionario.getSenha(), response);
         return new LoginResposta(funcionario.getId(), funcionario.getNome(), funcionario.getEmail(),
-                funcionario.getEstabelecimento().getId(), PerfilAcesso.FUNCIONARIO.name(),
-                tokenService.emitir(usuario, funcionario.getSenha()));
+                funcionario.getEstabelecimento().getId(), PerfilAcesso.FUNCIONARIO.name());
     }
 
     private FuncionarioResposta resposta(Funcionario funcionario) {
@@ -78,5 +85,5 @@ public class FuncionarioController {
     public record LoginRequest(String email, String senha) {}
     public record FuncionarioResposta(Long id, String nome, String email, Long estabelecimentoId,
             String perfil, boolean ativo) {}
-    public record LoginResposta(Long id, String nome, String email, Long estabelecimentoId, String perfil, String token) {}
+    public record LoginResposta(Long id, String nome, String email, Long estabelecimentoId, String perfil) {}
 }

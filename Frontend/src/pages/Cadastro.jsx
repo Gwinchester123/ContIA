@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { setSessionUser } from "../data/financeStorage";
+import { authenticate, cookieFetch } from "../data/financeStorage";
 import { apiUrl } from "../data/api";
 import PasswordVisibilityButton from "../components/PasswordVisibilityButton";
 import AuthBrand from "../components/AuthBrand";
@@ -50,7 +50,7 @@ export default function Cadastro() {
     setCarregando(true);
 
     try {
-      const resposta = await fetch(apiUrl("/proprietarios"), {
+      await authenticate(() => cookieFetch(apiUrl("/proprietarios"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -61,16 +61,7 @@ export default function Cadastro() {
           telefone,
           senha,
         }),
-      });
-
-      if (!resposta.ok) {
-        const mensagem = await resposta.text();
-        throw new Error(mensagem || "Não foi possível criar sua conta.");
-      }
-
-      const account = await resposta.json();
-
-      setSessionUser(account);
+      }));
       navigate("/cadastro-estabelecimento");
     } catch (error) {
       setErro(error.message || "Não foi possível conectar ao servidor.");

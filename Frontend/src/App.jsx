@@ -7,6 +7,7 @@ import Logo from "./components/Logo";
 import ThemeToggle from "./components/ThemeToggle";
 
 import Sidebar from "./components/Sidebar";
+import DashboardPage from "./components/DashboardPage";
 import AccountMenu from "./components/AccountMenu";
 import PwaInstallFooter from "./components/PwaInstallFooter";
 const Overview = lazy(() => import("./pages/Overview"));
@@ -22,9 +23,8 @@ import {
   apiFetch,
   clearSessionUser,
   getSessionName,
-  getSessionProfile,
-  getSessionToken,
-  getSessionUser,
+  removeLegacyToken,
+  REVISION_KEY,
   setSessionUser,
 } from "./data/financeStorage";
 import { aplicarAtualizacaoPwa, assinarEstadoPwa, obterEstadoPwa } from "./pwa";
@@ -37,72 +37,62 @@ import { AppSettingsProvider, useAppSettings } from "./context/AppSettingsContex
 function DashboardLayout() {
   const { t } = useAppSettings();
   const [drawerAberto, setDrawerAberto] = useState(false);
-  const [profile, setProfile] = useState(getSessionProfile);
+  const [profile, setProfile] = useState("");
   const [premium, setPremium] = useState(false);
   const [verificando, setVerificando] = useState(true);
+  const [tentativa, setTentativa] = useState(0);
   const [erroValidacao, setErroValidacao] = useState("");
   const [semEstabelecimento, setSemEstabelecimento] = useState(false);
   const isProprietario = profile === "PROPRIETARIO";
 
   useEffect(() => {
     let ativo = true;
-    if (!getSessionToken()) {
-      setVerificando(false);
-      return undefined;
-    }
-    const proprietarioId = getSessionUser();
-    const respostaEstabelecimentosPromise =
-      getSessionProfile() === "PROPRIETARIO" && proprietarioId
-        ? apiFetch(apiUrl(`/estabelecimentos/proprietario/${proprietarioId}`))
-            .catch((error) => {
-              console.error("Erro ao carregar o plano do estabelecimento:", error);
-              return null;
-            })
-        : Promise.resolve(null);
-
-    Promise.all([
-      apiFetch(apiUrl("/auth/me")),
-      respostaEstabelecimentosPromise,
-    ])
-      .then(async ([resposta, respostaEstabelecimentos]) => {
-        if (!resposta.ok) {
-          if ([401, 403].includes(resposta.status)) clearSessionUser();
-          throw new Error("Não foi possível validar a sessão.");
-        }
-        const usuario = await resposta.json();
-        let temPremium = false;
-        let semEstabelecimentoAtual = false;
-        if (usuario.perfil === "PROPRIETARIO" && respostaEstabelecimentos?.ok) {
-          const estabelecimentos = await respostaEstabelecimentos.json();
-          if (!Array.isArray(estabelecimentos)) {
-            throw new Error("A resposta de estabelecimentos é inválida.");
-          }
-          semEstabelecimentoAtual = estabelecimentos.length === 0;
-          temPremium = estabelecimentos.some((estabelecimento) => estabelecimento.plano === "PREMIUM");
-        }
-        if (ativo) {
-          setProfile(usuario.perfil || "");
-          setPremium(temPremium);
-          setSemEstabelecimento(semEstabelecimentoAtual);
-          setErroValidacao("");
-          setSessionUser({ ...usuario, nome: getSessionName(), token: getSessionToken() });
-        }
-      })
-      .catch(() => {
+    async function validarSessao() {
+      if (!ativo) return;
+      let usuario;
+      try {
+        const resposta = await apiFetch(apiUrl("/auth/me"));
         if (!ativo) return;
-        if (getSessionToken()) {
-          setProfile(getSessionProfile());
-          setSemEstabelecimento(false);
-          setErroValidacao("Não foi possível validar sua sessão agora. Verifique sua conexão e tente novamente.");
-        } else {
+        if ([401, 403].includes(resposta.status)) {
+          clearSessionUser();
           setProfile("");
-          setSemEstabelecimento(false);
           setErroValidacao("");
+          return;
         }
-      })
-      .finally(() => { if (ativo) setVerificando(false); });
+        if (!resposta.ok) throw new Error("Falha na validação da sessão.");
+        usuario = await resposta.json();
+        if (!ativo) return;
+        setSessionUser({ ...usuario, nome: getSessionName() });
+        setProfile(usuario.perfil);
+        if (usuario.perfil === "PROPRIETARIO") {
+          const lojas = await apiFetch(apiUrl(`/estabelecimentos/proprietario/${usuario.id}`));
+          if (!lojas.ok) throw new Error("Falha ao consultar estabelecimentos.");
+          const lista = await lojas.json();
+          if (!ativo) return;
+          if (!Array.isArray(lista)) throw new Error("Resposta inválida.");
+          setSemEstabelecimento(lista.length === 0);
+          setPremium(lista.some(loja => loja.plano === "PREMIUM"));
+        }
+        setErroValidacao("");
+      } catch {
+        if (!ativo) return;
+        setProfile("");
+        setErroValidacao(usuario
+          ? "Não foi possível carregar os estabelecimentos."
+          : "Não foi possível validar sua sessão agora. Verifique sua conexão e tente novamente.");
+      } finally {
+        if (ativo) setVerificando(false);
+      }
+    }
+    // Ignora a montagem descartada pelo StrictMode antes de iniciar a consulta.
+    queueMicrotask(validarSessao);
     return () => { ativo = false; };
-  }, []);
+  }, [tentativa]);
+
+  const tentarNovamente = () => {
+    setVerificando(true);
+    setTentativa(atual => atual + 1);
+  };
 
   useEffect(() => {
     if (!drawerAberto) return undefined;
@@ -123,7 +113,19 @@ function DashboardLayout() {
   }, [drawerAberto]);
 
   if (verificando) return <main className="auth-page"><p>{t("Verificando acesso...")}</p></main>;
-  if (!getSessionToken() || !profile) return <Navigate to="/login" replace />;
+  if (erroValidacao) {
+    return (
+      <main className="session-retry">
+        <div>
+          <p role="alert">{t(erroValidacao)}</p>
+          <button type="button" className="primary-button" onClick={tentarNovamente}>
+            {t("Tentar novamente")}
+          </button>
+        </div>
+      </main>
+    );
+  }
+  if (!profile) return <Navigate to="/login" replace />;
   if (isProprietario && semEstabelecimento) {
     return <Navigate to="/cadastro-estabelecimento" replace />;
   }
@@ -163,8 +165,7 @@ function DashboardLayout() {
 
         <main className="main">
           <div className="dashboard-topbar"><AccountMenu profile={profile} /></div>
-          {erroValidacao && <p className="auth-error" role="status">{erroValidacao}</p>}
-          <Suspense fallback={<div className="route-loading" role="status">{t("Carregando página...")}</div>}>
+          <DashboardPage>
             <Routes>
               <Route index element={isProprietario ? <Overview /> : <InicioFuncionario />} />
               <Route path="vendas" element={<Vendas />} />
@@ -176,7 +177,7 @@ function DashboardLayout() {
               <Route path="configuracoes" element={<Configuracoes />} />
               <Route path="*" element={<Navigate to={isProprietario ? "/dashboard" : "/dashboard/vendas"} replace />} />
             </Routes>
-          </Suspense>
+          </DashboardPage>
         </main>
         <PwaInstallFooter />
       </div>
@@ -231,6 +232,15 @@ function AppRoutes() {
 }
 
 function App() {
+  useEffect(() => {
+    removeLegacyToken();
+    const sync = (event) => {
+      if (event.key === REVISION_KEY && (location.pathname.startsWith("/dashboard")
+          || location.pathname === "/cadastro-estabelecimento")) window.location.reload();
+    };
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, []);
   return <AppSettingsProvider><AppRoutes /></AppSettingsProvider>;
 }
 

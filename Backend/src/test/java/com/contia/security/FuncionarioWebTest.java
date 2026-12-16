@@ -58,7 +58,7 @@ class FuncionarioWebTest {
             return salvo;
         });
 
-        mvc.perform(post("/api/funcionarios").header("Authorization", tokenProprietario())
+        mvc.perform(post("/api/funcionarios").header("X-Contia", "1").cookie(new jakarta.servlet.http.Cookie("access_token", tokenProprietario()))
                         .contentType("application/json")
                         .content("{\"nome\":\"Ana Lima\",\"email\":\"ana@contia.com\",\"senha\":\"senha-segura\",\"estabelecimentoId\":9}"))
                 .andExpect(status().isCreated())
@@ -74,7 +74,7 @@ class FuncionarioWebTest {
     void proprietarioEscolhePlanoPremiumAoCadastrarEstabelecimento() throws Exception {
         prepararCadastroEstabelecimento();
 
-        mvc.perform(post("/api/estabelecimentos").header("Authorization", tokenProprietario())
+        mvc.perform(post("/api/estabelecimentos").header("X-Contia", "1").cookie(new jakarta.servlet.http.Cookie("access_token", tokenProprietario()))
                         .contentType("application/json")
                         .content("{\"nome\":\"Café ContIA\",\"tipo\":\"Alimentação\",\"plano\":\"PREMIUM\"}"))
                 .andExpect(status().isOk())
@@ -87,7 +87,7 @@ class FuncionarioWebTest {
     void estabelecimentoSemPlanoInformadoContinuaBasico() throws Exception {
         prepararCadastroEstabelecimento();
 
-        mvc.perform(post("/api/estabelecimentos").header("Authorization", tokenProprietario())
+        mvc.perform(post("/api/estabelecimentos").header("X-Contia", "1").cookie(new jakarta.servlet.http.Cookie("access_token", tokenProprietario()))
                         .contentType("application/json")
                         .content("{\"nome\":\"Café ContIA\",\"tipo\":\"Alimentação\"}"))
                 .andExpect(status().isOk())
@@ -98,7 +98,7 @@ class FuncionarioWebTest {
     void proprietarioListaSomenteSeusFuncionarios() throws Exception {
         when(funcionarios.findByEstabelecimentoProprietarioIdOrderByNomeAsc(41L))
                 .thenReturn(List.of(funcionario(71L, "Ana Lima", "ana@contia.com", 9L, true, "senha-segura")));
-        mvc.perform(get("/api/funcionarios").header("Authorization", tokenProprietario()))
+        mvc.perform(get("/api/funcionarios").cookie(new jakarta.servlet.http.Cookie("access_token", tokenProprietario())))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(71))
                 .andExpect(jsonPath("$[0].estabelecimentoId").value(9))
@@ -109,7 +109,7 @@ class FuncionarioWebTest {
     @Test
     void rejeitaCadastroEmEstabelecimentoDeOutroProprietario() throws Exception {
         when(estabelecimentos.findByIdAndProprietarioId(99L, 41L)).thenReturn(Optional.empty());
-        mvc.perform(post("/api/funcionarios").header("Authorization", tokenProprietario())
+        mvc.perform(post("/api/funcionarios").header("X-Contia", "1").cookie(new jakarta.servlet.http.Cookie("access_token", tokenProprietario()))
                         .contentType("application/json")
                         .content("{\"nome\":\"Ana\",\"email\":\"ana@contia.com\",\"senha\":\"senha-segura\",\"estabelecimentoId\":99}"))
                 .andExpect(status().isForbidden());
@@ -121,16 +121,15 @@ class FuncionarioWebTest {
         Funcionario funcionario = funcionario(71L, "Ana Lima", "ana@contia.com", 9L, true, "senha-segura");
         when(funcionarios.findByEmail("ana@contia.com")).thenReturn(Optional.of(funcionario));
         when(funcionarios.findById(71L)).thenReturn(Optional.of(funcionario));
-        String resposta = mvc.perform(post("/api/funcionarios/login").contentType("application/json")
+        var resposta = mvc.perform(post("/api/funcionarios/login").header("X-Contia", "1").contentType("application/json")
                         .content("{\"email\":\"ANA@CONTIA.COM\",\"senha\":\"senha-segura\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.perfil").value("FUNCIONARIO"))
                 .andExpect(jsonPath("$.estabelecimentoId").value(9))
                 .andExpect(jsonPath("$.senha").doesNotExist())
-                .andReturn().getResponse().getContentAsString();
-        String token = com.fasterxml.jackson.databind.json.JsonMapper.builder().build()
-                .readTree(resposta).get("token").asText();
-        mvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + token))
+                .andExpect(jsonPath("$.token").doesNotExist())
+                .andReturn().getResponse();
+        mvc.perform(get("/api/auth/me").cookie(resposta.getCookie("access_token")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(71))
                 .andExpect(jsonPath("$.perfil").value("FUNCIONARIO"))
@@ -141,7 +140,7 @@ class FuncionarioWebTest {
     void funcionarioDesativadoNaoFazLogin() throws Exception {
         when(funcionarios.findByEmail("ana@contia.com"))
                 .thenReturn(Optional.of(funcionario(71L, "Ana Lima", "ana@contia.com", 9L, false, "senha-segura")));
-        mvc.perform(post("/api/funcionarios/login").contentType("application/json")
+        mvc.perform(post("/api/funcionarios/login").header("X-Contia", "1").contentType("application/json")
                         .content("{\"email\":\"ana@contia.com\",\"senha\":\"senha-segura\"}"))
                 .andExpect(status().isBadRequest());
     }
@@ -155,30 +154,30 @@ class FuncionarioWebTest {
         when(proprietarios.existsByEmail("ana@contia.com")).thenReturn(false);
         when(funcionarios.save(any(Funcionario.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        mvc.perform(put("/api/funcionarios/71").header("Authorization", tokenProprietario())
+        mvc.perform(put("/api/funcionarios/71").header("X-Contia", "1").cookie(new jakarta.servlet.http.Cookie("access_token", tokenProprietario()))
                         .contentType("application/json")
                         .content("{\"nome\":\"Ana Souza\",\"email\":\"ana@contia.com\",\"senha\":\"\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nome").value("Ana Souza"));
 
         String tokenAtivo = tokenFuncionario(funcionario);
-        mvc.perform(patch("/api/funcionarios/71/situacao").header("Authorization", tokenProprietario())
+        mvc.perform(patch("/api/funcionarios/71/situacao").header("X-Contia", "1").cookie(new jakarta.servlet.http.Cookie("access_token", tokenProprietario()))
                         .contentType("application/json").content("{\"ativo\":false}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.ativo").value(false));
-        mvc.perform(get("/api/auth/me").header("Authorization", tokenAtivo))
+        mvc.perform(get("/api/auth/me").cookie(new jakarta.servlet.http.Cookie("access_token", tokenAtivo)))
                 .andExpect(status().isUnauthorized());
     }
 
     @Test
     void funcionarioNaoAcessaDespesasRelatoriosProdutosOuGestaoDeFuncionarios() throws Exception {
         String token = tokenFuncionario(71L, 9L);
-        mvc.perform(get("/api/despesas/estabelecimento/9").header("Authorization", token)).andExpect(status().isForbidden());
+        mvc.perform(get("/api/despesas/estabelecimento/9").cookie(new jakarta.servlet.http.Cookie("access_token", token))).andExpect(status().isForbidden());
         mvc.perform(get("/api/relatorios-financeiros/analise?estabelecimentoId=9&inicio=2026-01-01&fim=2026-01-31")
-                        .header("Authorization", token)).andExpect(status().isForbidden());
-        mvc.perform(get("/api/produtos").header("Authorization", token)).andExpect(status().isForbidden());
-        mvc.perform(get("/api/funcionarios").header("Authorization", token)).andExpect(status().isForbidden());
-        mvc.perform(post("/api/funcionarios").header("Authorization", token)
+                        .cookie(new jakarta.servlet.http.Cookie("access_token", token))).andExpect(status().isForbidden());
+        mvc.perform(get("/api/produtos").cookie(new jakarta.servlet.http.Cookie("access_token", token))).andExpect(status().isForbidden());
+        mvc.perform(get("/api/funcionarios").cookie(new jakarta.servlet.http.Cookie("access_token", token))).andExpect(status().isForbidden());
+        mvc.perform(post("/api/funcionarios").header("X-Contia", "1").cookie(new jakarta.servlet.http.Cookie("access_token", token))
                         .contentType("application/json").content("{}"))
                 .andExpect(status().isForbidden());
     }
@@ -187,15 +186,15 @@ class FuncionarioWebTest {
     void funcionarioSoRegistraVendaNoEstabelecimentoAssociado() throws Exception {
         Venda venda = venda(9L);
         when(vendaService.registrar(eq(9L), anyList(), any())).thenReturn(venda);
-        mvc.perform(post("/api/vendas").header("Authorization", tokenFuncionario(71L, 9L))
+        mvc.perform(post("/api/vendas").header("X-Contia", "1").cookie(new jakarta.servlet.http.Cookie("access_token", tokenFuncionario(71L, 9L)))
                         .contentType("application/json")
                         .content("{\"estabelecimentoId\":9,\"produto\":\"Café\",\"quantidade\":1,\"valorUnitario\":5.00}"))
                 .andExpect(status().isOk());
-        mvc.perform(post("/api/vendas").header("Authorization", tokenFuncionario(71L, 9L))
+        mvc.perform(post("/api/vendas").header("X-Contia", "1").cookie(new jakarta.servlet.http.Cookie("access_token", tokenFuncionario(71L, 9L)))
                         .contentType("application/json")
                         .content("{\"estabelecimentoId\":10,\"produto\":\"Café\",\"quantidade\":1,\"valorUnitario\":5.00}"))
                 .andExpect(status().isForbidden());
-        mvc.perform(get("/api/vendas/estabelecimento/9").header("Authorization", tokenFuncionario(71L, 9L)))
+        mvc.perform(get("/api/vendas/estabelecimento/9").cookie(new jakarta.servlet.http.Cookie("access_token", tokenFuncionario(71L, 9L))))
                 .andExpect(status().isOk());
         verify(vendaService, times(1)).registrar(any(), anyList(), any());
     }
@@ -210,7 +209,7 @@ class FuncionarioWebTest {
         venda.adicionarItem(item("Pão", 2, "3.25", "6.50"));
         when(vendaService.registrar(eq(9L), anyList(), any())).thenReturn(venda);
 
-        mvc.perform(post("/api/vendas").header("Authorization", tokenFuncionario(71L, 9L))
+        mvc.perform(post("/api/vendas").header("X-Contia", "1").cookie(new jakarta.servlet.http.Cookie("access_token", tokenFuncionario(71L, 9L)))
                         .contentType("application/json")
                         .content("{\"estabelecimentoId\":9,\"itens\":["
                                 + "{\"produto\":\"Café\",\"quantidade\":1,\"valorUnitario\":5.00,\"subtotal\":9999},"
@@ -235,7 +234,7 @@ class FuncionarioWebTest {
         venda.setFuncionarioResponsavel(funcionario(71L, "Ana Lima", "ana@contia.com", 9L, true, "senha"));
         when(vendaService.listar(any())).thenReturn(List.of(venda));
 
-        mvc.perform(get("/api/vendas").header("Authorization", tokenProprietario()))
+        mvc.perform(get("/api/vendas").cookie(new jakarta.servlet.http.Cookie("access_token", tokenProprietario())))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].itens.length()").value(1))
                 .andExpect(jsonPath("$[0].itens[0].produto").value("Café"))
@@ -249,12 +248,12 @@ class FuncionarioWebTest {
         when(vendaService.sugerirItens(eq(9L), eq("caf"), any()))
                 .thenReturn(List.of(new VendaService.SugestaoItem("Café coado", new BigDecimal("4.50"))));
         mvc.perform(get("/api/vendas/sugestoes?estabelecimentoId=9&q=caf")
-                        .header("Authorization", tokenFuncionario(71L, 9L)))
+                        .cookie(new jakarta.servlet.http.Cookie("access_token", tokenFuncionario(71L, 9L))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].produto").value("Café coado"))
                 .andExpect(jsonPath("$[0].ultimoPreco").value(4.50));
         mvc.perform(get("/api/vendas/sugestoes?estabelecimentoId=10&q=caf")
-                        .header("Authorization", tokenFuncionario(71L, 9L)))
+                        .cookie(new jakarta.servlet.http.Cookie("access_token", tokenFuncionario(71L, 9L))))
                 .andExpect(status().isForbidden());
         verify(vendaService, times(1)).sugerirItens(eq(9L), eq("caf"), any());
     }
@@ -263,7 +262,7 @@ class FuncionarioWebTest {
     void proprietarioMantemAcessoAsDespesasDoProprioEstabelecimento() throws Exception {
         when(estabelecimentos.findByIdAndProprietarioId(9L, 41L)).thenReturn(Optional.of(estabelecimento(9L)));
         when(despesaService.listarPorEstabelecimento(9L)).thenReturn(List.<Despesa>of());
-        mvc.perform(get("/api/despesas/estabelecimento/9").header("Authorization", tokenProprietario()))
+        mvc.perform(get("/api/despesas/estabelecimento/9").cookie(new jakarta.servlet.http.Cookie("access_token", tokenProprietario())))
                 .andExpect(status().isOk());
         verify(despesaService).listarPorEstabelecimento(9L);
     }
@@ -276,7 +275,7 @@ class FuncionarioWebTest {
             return List.of(despesa(81L, entradas.get(0), 9L), despesa(82L, entradas.get(1), 9L));
         });
 
-        mvc.perform(post("/api/despesas/lote").header("Authorization", tokenProprietario())
+        mvc.perform(post("/api/despesas/lote").header("X-Contia", "1").cookie(new jakarta.servlet.http.Cookie("access_token", tokenProprietario()))
                         .contentType("application/json")
                         .content("{\"estabelecimentoId\":9,\"despesas\":["
                                 + "{\"descricao\":\"Farinha\",\"categoria\":\"Ingredientes\",\"valor\":12.50,\"dataHora\":\"2000-01-01T00:00:00\"},"
@@ -296,11 +295,11 @@ class FuncionarioWebTest {
     @Test
     void loteDeDespesaRejeitaEstabelecimentoNaoAutorizadoEFuncionario() throws Exception {
         when(estabelecimentos.findByIdAndProprietarioId(99L, 41L)).thenReturn(Optional.empty());
-        mvc.perform(post("/api/despesas/lote").header("Authorization", tokenProprietario())
+        mvc.perform(post("/api/despesas/lote").header("X-Contia", "1").cookie(new jakarta.servlet.http.Cookie("access_token", tokenProprietario()))
                         .contentType("application/json")
                         .content("{\"estabelecimentoId\":99,\"despesas\":[{\"descricao\":\"X\",\"categoria\":\"Insumos\",\"valor\":1}]}"))
                 .andExpect(status().isForbidden());
-        mvc.perform(post("/api/despesas/lote").header("Authorization", tokenFuncionario(71L, 9L))
+        mvc.perform(post("/api/despesas/lote").header("X-Contia", "1").cookie(new jakarta.servlet.http.Cookie("access_token", tokenFuncionario(71L, 9L)))
                         .contentType("application/json")
                         .content("{\"estabelecimentoId\":9,\"despesas\":[{\"descricao\":\"X\",\"categoria\":\"Insumos\",\"valor\":1}]}"))
                 .andExpect(status().isForbidden());
@@ -316,7 +315,7 @@ class FuncionarioWebTest {
         when(relatorioService.gerarPdf(eq(41L), eq(9L), any(), any())).thenReturn(pdf);
 
         mvc.perform(get("/api/relatorios-financeiros/pdf?estabelecimentoId=9&inicio=2026-03-01&fim=2026-03-31")
-                        .header("Authorization", tokenProprietario()))
+                        .cookie(new jakarta.servlet.http.Cookie("access_token", tokenProprietario())))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType("application/pdf"))
                 .andExpect(content().bytes(pdf));
@@ -327,7 +326,7 @@ class FuncionarioWebTest {
     void proprietarioNaoAnalisaDadosDeOutroEstabelecimento() throws Exception {
         when(estabelecimentos.findByIdAndProprietarioId(99L, 41L)).thenReturn(Optional.empty());
         mvc.perform(get("/api/relatorios-financeiros/analise?estabelecimentoId=99&inicio=2026-03-01&fim=2026-03-31")
-                        .header("Authorization", tokenProprietario()))
+                        .cookie(new jakarta.servlet.http.Cookie("access_token", tokenProprietario())))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(relatorioService);
     }
@@ -337,7 +336,7 @@ class FuncionarioWebTest {
         ReflectionTestUtils.setField(proprietario, "id", 41L);
         proprietario.setSenha("hash-proprietario");
         when(proprietarios.findById(41L)).thenReturn(Optional.of(proprietario));
-        return "Bearer " + tokenService.emitir(UsuarioAutenticado.proprietario(41L), proprietario.getSenha());
+        return tokenService.emitir(UsuarioAutenticado.proprietario(41L), proprietario.getSenha());
     }
 
     private String tokenFuncionario(Long id, Long estabelecimentoId) {
@@ -348,7 +347,7 @@ class FuncionarioWebTest {
         when(funcionarios.findById(funcionario.getId())).thenReturn(Optional.of(funcionario));
         UsuarioAutenticado usuario = new UsuarioAutenticado(funcionario.getId(), PerfilAcesso.FUNCIONARIO,
                 funcionario.getEstabelecimento().getId());
-        return "Bearer " + tokenService.emitir(usuario, funcionario.getSenha());
+        return tokenService.emitir(usuario, funcionario.getSenha());
     }
 
     private void prepararCadastroEstabelecimento() {

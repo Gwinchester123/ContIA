@@ -30,10 +30,15 @@ public class SessaoTokenService {
             return null;
         }
 
+        var senha = senhaAtual(claims);
+        return senha == null ? null : new UsuarioAutenticado(claims.id(), claims.perfil(), claims.establishmentId());
+    }
+
+    String senhaAtual(TokenService.SessionClaims claims) {
         if (claims.perfil() == PerfilAcesso.PROPRIETARIO) {
             return proprietarios.findById(claims.id())
                     .filter(proprietario -> tokenSigner.matchesPasswordHash(claims, proprietario.getSenha()))
-                    .map(proprietario -> UsuarioAutenticado.proprietario(proprietario.getId()))
+                    .map(proprietario -> proprietario.getSenha())
                     .orElse(null);
         }
 
@@ -43,8 +48,7 @@ public class SessaoTokenService {
                 .filter(funcionario -> funcionario.getEstabelecimento() != null
                         && claims.establishmentId().equals(funcionario.getEstabelecimento().getId()))
                 .filter(funcionario -> tokenSigner.matchesPasswordHash(claims, funcionario.getSenha()))
-                .map(funcionario -> new UsuarioAutenticado(funcionario.getId(), PerfilAcesso.FUNCIONARIO,
-                        funcionario.getEstabelecimento().getId()))
+                .map(Funcionario::getSenha)
                 .orElse(null);
     }
 }

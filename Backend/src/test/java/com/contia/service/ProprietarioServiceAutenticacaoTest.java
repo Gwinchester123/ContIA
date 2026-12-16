@@ -1,6 +1,7 @@
 package com.contia.service;
 
 import com.contia.model.Proprietario;
+import com.contia.security.RefreshTokenRepository;
 import com.contia.repository.ProprietarioRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -11,10 +12,12 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class ProprietarioServiceAutenticacaoTest {
+    private final RefreshTokenRepository refreshTokens = mock(RefreshTokenRepository.class);
+
     @Test
     void cadastraComUmaConsultaDeDuplicidadeEArmazenaSenhaCriptografada() {
         ProprietarioRepository repository = mock(ProprietarioRepository.class);
-        ProprietarioService service = new ProprietarioService(repository);
+        ProprietarioService service = new ProprietarioService(refreshTokens, repository);
         Proprietario novo = new Proprietario();
         novo.setNome(" Dona ");
         novo.setEmail("DONA@CONTIA.COM ");
@@ -38,7 +41,7 @@ class ProprietarioServiceAutenticacaoTest {
     @Test
     void informaSeEmailJaEstaCadastrado() {
         ProprietarioRepository repository = mock(ProprietarioRepository.class);
-        ProprietarioService service = new ProprietarioService(repository);
+        ProprietarioService service = new ProprietarioService(refreshTokens, repository);
         Proprietario novo = novoProprietario();
         when(repository.existsByEmailOrTelefone("dona@contia.com", "+5511999999999")).thenReturn(true);
         when(repository.existsByEmail("dona@contia.com")).thenReturn(true);
@@ -52,7 +55,7 @@ class ProprietarioServiceAutenticacaoTest {
     @Test
     void informaSeTelefoneJaEstaCadastrado() {
         ProprietarioRepository repository = mock(ProprietarioRepository.class);
-        ProprietarioService service = new ProprietarioService(repository);
+        ProprietarioService service = new ProprietarioService(refreshTokens, repository);
         Proprietario novo = novoProprietario();
         when(repository.existsByEmailOrTelefone("dona@contia.com", "+5511999999999")).thenReturn(true);
         when(repository.existsByEmail("dona@contia.com")).thenReturn(false);
@@ -65,7 +68,7 @@ class ProprietarioServiceAutenticacaoTest {
     @Test
     void mantemPrioridadeDoErroDeEmailQuandoTelefoneEstaInvalido() {
         ProprietarioRepository repository = mock(ProprietarioRepository.class);
-        ProprietarioService service = new ProprietarioService(repository);
+        ProprietarioService service = new ProprietarioService(refreshTokens, repository);
         Proprietario novo = novoProprietario();
         novo.setTelefone("123");
         when(repository.existsByEmail("dona@contia.com")).thenReturn(true);
@@ -85,7 +88,7 @@ class ProprietarioServiceAutenticacaoTest {
         existente.setSenha(encoder.encode("senha-correta"));
         when(repository.findByEmail("dona@contia.com")).thenReturn(Optional.of(existente));
 
-        Proprietario autenticado = new ProprietarioService(repository).autenticar("DONA@contia.com", "senha-correta");
+        Proprietario autenticado = new ProprietarioService(refreshTokens, repository).autenticar("DONA@contia.com", "senha-correta");
         assertSame(existente, autenticado);
         verify(repository).findByEmail("dona@contia.com");
     }
@@ -97,7 +100,7 @@ class ProprietarioServiceAutenticacaoTest {
         existente.setSenha(new BCryptPasswordEncoder().encode("senha-correta"));
         when(repository.findByEmail("dona@contia.com")).thenReturn(Optional.of(existente));
         assertThrows(IllegalArgumentException.class,
-                () -> new ProprietarioService(repository).autenticar("dona@contia.com", "senha-errada"));
+                () -> new ProprietarioService(refreshTokens, repository).autenticar("dona@contia.com", "senha-errada"));
     }
 
     @Test
@@ -109,7 +112,7 @@ class ProprietarioServiceAutenticacaoTest {
         when(repository.findById(41L)).thenReturn(Optional.of(existente));
         when(repository.save(existente)).thenReturn(existente);
 
-        new ProprietarioService(repository).alterarSenha(41L, "senha-atual-segura", "senha-nova-segura");
+        new ProprietarioService(refreshTokens, repository).alterarSenha(41L, "senha-atual-segura", "senha-nova-segura");
 
         assertTrue(encoder.matches("senha-nova-segura", existente.getSenha()));
         assertFalse(encoder.matches("senha-atual-segura", existente.getSenha()));
@@ -124,7 +127,7 @@ class ProprietarioServiceAutenticacaoTest {
         when(repository.findById(41L)).thenReturn(Optional.of(existente));
 
         assertThrows(IllegalArgumentException.class,
-                () -> new ProprietarioService(repository).alterarSenha(41L, "incorreta", "senha-nova-segura"));
+                () -> new ProprietarioService(refreshTokens, repository).alterarSenha(41L, "incorreta", "senha-nova-segura"));
         verify(repository, never()).save(any(Proprietario.class));
     }
 

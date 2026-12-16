@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { apiFetch, clearSessionUser, setSessionUser } from "../data/financeStorage";
+import { apiFetch, authenticate, cookieFetch } from "../data/financeStorage";
 import { API_BASE_URL, apiUrl } from "../data/api";
 import PasswordVisibilityButton from "../components/PasswordVisibilityButton";
 import AuthBrand from "../components/AuthBrand";
@@ -24,21 +24,18 @@ export default function Login() {
     setErro("");
     setCarregando(true);
     try {
-      let resposta = await fetch(`${API}/proprietarios/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, senha }),
-      });
-      if (!resposta.ok && [400, 401, 403, 404].includes(resposta.status)) {
-        resposta = await fetch(`${API}/funcionarios/login`, {
+      const account = await authenticate(async () => {
+        const options = {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ email, senha }),
-        });
-      }
-      if (!resposta.ok) throw new Error((await resposta.text()) || "E-mail ou senha inválidos.");
-      const account = await resposta.json();
-      setSessionUser(account);
+        };
+        const resposta = await cookieFetch(API + "/proprietarios/login", options);
+        if ([400, 401, 404].includes(resposta.status)) {
+          return cookieFetch(API + "/funcionarios/login", options);
+        }
+        return resposta;
+      });
       if (account.perfil === "PROPRIETARIO") {
         try {
           const respostaEstabelecimentos = await apiFetch(
@@ -61,7 +58,6 @@ export default function Login() {
       }
       navigate(account.perfil === "FUNCIONARIO" ? "/dashboard/vendas" : "/dashboard");
     } catch (error) {
-      clearSessionUser();
       setErro(error.message || "Não foi possível conectar ao servidor.");
     } finally {
       setCarregando(false);

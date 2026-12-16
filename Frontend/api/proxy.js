@@ -1,5 +1,6 @@
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
+import { isIP } from "node:net";
 import nodemailer from "nodemailer";
 
 const hopByHopHeaders = new Set([
@@ -112,6 +113,21 @@ function escapeHtml(value) {
   })[character]);
 }
 
+function proxyIdentity(req, configuration) {
+  if (configuration.VERCEL !== "1") return {};
+  const ip = req.headers?.["x-vercel-forwarded-for"]?.split(",")[0].trim();
+  const secret = configuration.CONTIA_INTERNAL_API_SECRET?.trim();
+  if (!ip || !isIP(ip) || !secret || secret.length < 32) return {};
+  return { "X-Contia-IP": ip, "X-Contia-Proxy": secret };
+}
+
+function limited(upstream, res) {
+  if (upstream.status !== 429) return false;
+  res.setHeader("Retry-After", upstream.headers.get("retry-after") || "60");
+  sendJson(res, 429, "Muitas tentativas. Aguarde e tente novamente.");
+  return true;
+}
+
 async function handlePasswordReset(req, res, configuration, backendOrigin) {
   if ((req.method || "GET").toUpperCase() !== "POST") {
     res.setHeader("Allow", "POST");
@@ -163,6 +179,7 @@ async function handlePasswordReset(req, res, configuration, backendOrigin) {
         headers: {
           "Content-Type": "application/json",
           "X-Internal-Api-Secret": internalSecret,
+          ...proxyIdentity(req, configuration),
         },
         body: JSON.stringify({ email: body.email }),
       });
@@ -171,6 +188,7 @@ async function handlePasswordReset(req, res, configuration, backendOrigin) {
       sendJson(res, 502, "Não foi possível solicitar a recuperação de senha.");
       return;
     }
+    if (limited(upstream, res)) return;
     if (upstream.status === 204) {
       sendResponse(res, 200, { message: "Se o e-mail estiver cadastrado, você receberá as instruções de recuperação." });
       return;
@@ -220,6 +238,7 @@ async function handlePasswordReset(req, res, configuration, backendOrigin) {
       headers: {
         "Content-Type": "application/json",
         "X-Internal-Api-Secret": internalSecret,
+          ...proxyIdentity(req, configuration),
       },
       body: JSON.stringify({ token: body.token, password: body.password }),
     });
@@ -228,6 +247,7 @@ async function handlePasswordReset(req, res, configuration, backendOrigin) {
     sendJson(res, 502, "Não foi possível redefinir a senha.");
     return;
   }
+  if (limited(upstream, res)) return;
   if (upstream.status === 204) {
     sendResponse(res, 200, { message: "Senha redefinida com sucesso." });
     return;
@@ -281,8 +301,21 @@ export default async function handler(req, res, configuration = process.env) {
     req.url || "/api/_proxy",
     backendOrigin,
   );
-  if (!targetUrl) {
+  if (!targetUrl || targetUrl.pathname.startsWith("/api/internal/")) {
     sendJson(res, 404, "Not found.");
+    return;
+  }
+  const deployed = configuration.VERCEL === "1";
+  const origin = req.headers?.origin;
+  const trusted = configuration.CONTIA_FRONTEND_URL?.trim().replace(/\/+$/, "");
+  const write = !["GET", "HEAD", "OPTIONS"].includes(method);
+  if (deployed && (!backendOrigin.startsWith("https://") || !trusted?.startsWith("https://")
+      || (configuration.CONTIA_INTERNAL_API_SECRET?.trim().length ?? 0) < 32)) {
+    sendJson(res, 503, "Configuração do proxy incompleta.");
+    return;
+  }
+  if (deployed && ((origin && origin !== trusted) || (write && (!origin || req.headers?.["x-contia"] !== "1")))) {
+    sendJson(res, 403, "Origem ou cabeçalho inválido.");
     return;
   }
   if (targetUrl.pathname === "/api/password-reset") {
@@ -304,7 +337,20 @@ export default async function handler(req, res, configuration = process.env) {
     headers.delete(name);
   }
   headers.delete("host");
-  headers.delete("origin");
+  // Não aceite segredos, endereços encaminhados ou cookies de outros serviços do navegador.
+  for (const key of ["x-internal-api-secret", "x-contia-proxy", "x-contia-ip", "forwarded",
+    "x-forwarded-for", "x-forwarded-host", "x-forwarded-proto", "x-vercel-forwarded-for"]) {
+    headers.delete(key);
+  }
+  if (method === "POST" && ["/api/proprietarios", "/api/proprietarios/login", "/api/funcionarios/login",
+    "/api/auth/refresh"].includes(targetUrl.pathname)) {
+    for (const [name, value] of Object.entries(proxyIdentity(req, configuration))) headers.set(name, value);
+  }
+  const refreshPath = ["/api/auth/refresh", "/api/auth/refresh/logout"].includes(targetUrl.pathname);
+  const cookies = (headers.get("cookie") || "").split(";").map(item => item.trim())
+    .filter(item => item.startsWith("access_token=") || (refreshPath && item.startsWith("refresh_token=")));
+  headers.delete("cookie");
+  if (cookies.length) headers.set("cookie", cookies.join("; "));
   headers.delete("content-length");
 
   const hasBody = method !== "GET" && method !== "HEAD";
@@ -330,11 +376,13 @@ export default async function handler(req, res, configuration = process.env) {
         responseHeaders[name] = value;
       }
     });
-    const cookies = upstream.headers.getSetCookie();
-    if (cookies.length) {
-      responseHeaders["set-cookie"] = cookies;
+    const sessionCookies = upstream.headers.getSetCookie()
+      .filter(cookie => /^(access_token|refresh_token)=/.test(cookie));
+    if (sessionCookies.length) {
+      responseHeaders["set-cookie"] = sessionCookies;
     }
 
+    responseHeaders["cache-control"] = "private, no-store";
     res.writeHead(upstream.status, responseHeaders);
     if (method === "HEAD" || !upstream.body) {
       res.end();

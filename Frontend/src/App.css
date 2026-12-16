@@ -1278,6 +1278,26 @@ td:first-child {
    BOTÕES
 ======================================== */
 
+.session-retry {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: 24px;
+  text-align: center;
+}
+
+.route-retry {
+  padding: 48px 0;
+  text-align: center;
+}
+
+.route-retry p,
+.session-retry p {
+  max-width: 42ch;
+  line-height: 1.5;
+  margin: 0 auto 20px;
+}
+
 .primary-button {
   height: 40px;
   border: 0;
