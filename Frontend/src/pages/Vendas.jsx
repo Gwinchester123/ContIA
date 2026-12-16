@@ -622,7 +622,7 @@ export default function Vendas({ somenteMinhas = false }) {
                           type="search"
                           value={buscaIcone}
                           onChange={(event) => setBuscaIcone(event.target.value)}
-                          placeholder={t("Digite: frango, café, pizza...")}
+                          placeholder={t("Digite: ração, roupa, botton...")}
                         />
                       </label>
                       {iconesFiltrados.length > 0 ? (

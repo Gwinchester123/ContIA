@@ -45,7 +45,10 @@ export default function Configuracoes() {
             <select
               id="settings-language"
               value={configuracoesAtuais.language}
-              onChange={(event) => setRascunho((atual) => ({ ...atual, language: event.target.value }))}
+              onChange={(event) => setRascunho((atual) => ({
+                ...(atual || { language, currency }),
+                language: event.target.value,
+              }))}
             >
               {LANGUAGES.map((item) => <option key={item.code} value={item.code}>{item.label}</option>)}
             </select>
@@ -65,7 +68,10 @@ export default function Configuracoes() {
             <select
               id="settings-currency"
               value={configuracoesAtuais.currency}
-              onChange={(event) => setRascunho((atual) => ({ ...atual, currency: event.target.value }))}
+              onChange={(event) => setRascunho((atual) => ({
+                ...(atual || { language, currency }),
+                currency: event.target.value,
+              }))}
             >
               {CURRENCIES.map((item) => (
                 <option key={item.code} value={item.code}>

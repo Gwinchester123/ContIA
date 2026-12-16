@@ -36,3 +36,12 @@ test("ranks matching product icons for multiword searches", () => {
   assert.equal(buscarIconesProduto("cerveja")[0]?.id, "beer");
   assert.equal(buscarIconesProduto("suco de laranja")[0]?.id, "juice");
 });
+
+test("supports pet, clothing, button pin, and brooch products", () => {
+  assert.equal(encontrarIconeProduto("Pet shop")?.id, "pet");
+  assert.equal(encontrarIconeProduto("ração para cachorro")?.id, "pet-food");
+  assert.equal(encontrarIconeProduto("camiseta")?.id, "clothing");
+  assert.equal(encontrarIconeProduto("bottons")?.id, "button");
+  assert.equal(encontrarIconeProduto("broche")?.id, "brooch");
+  assert.equal(buscarIconesProduto("botton")[0]?.id, "button");
+});

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { clearSessionUser, setSessionUser } from "../data/financeStorage";
-import { API_BASE_URL } from "../data/api";
+import { apiFetch, clearSessionUser, setSessionUser } from "../data/financeStorage";
+import { API_BASE_URL, apiUrl } from "../data/api";
 import PasswordVisibilityButton from "../components/PasswordVisibilityButton";
 import AuthBrand from "../components/AuthBrand";
 import { useAppSettings } from "../context/AppSettingsContext";
@@ -39,6 +39,26 @@ export default function Login() {
       if (!resposta.ok) throw new Error((await resposta.text()) || "E-mail ou senha inválidos.");
       const account = await resposta.json();
       setSessionUser(account);
+      if (account.perfil === "PROPRIETARIO") {
+        try {
+          const respostaEstabelecimentos = await apiFetch(
+            apiUrl(`/estabelecimentos/proprietario/${account.id}`),
+          );
+          if (!respostaEstabelecimentos.ok) {
+            throw new Error("Não foi possível verificar os estabelecimentos.");
+          }
+          const estabelecimentos = await respostaEstabelecimentos.json();
+          if (!Array.isArray(estabelecimentos)) {
+            throw new Error("A resposta de estabelecimentos é inválida.");
+          }
+          if (estabelecimentos.length === 0) {
+            navigate("/cadastro-estabelecimento", { replace: true });
+            return;
+          }
+        } catch (error) {
+          console.error("Erro ao verificar estabelecimentos após o login:", error);
+        }
+      }
       navigate(account.perfil === "FUNCIONARIO" ? "/dashboard/vendas" : "/dashboard");
     } catch (error) {
       clearSessionUser();
