@@ -55,19 +55,6 @@ function variacao(atual, anterior, locale) {
   return `${seta} ${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(Math.abs(porcentagem))}%`;
 }
 
-function resumirObservacao(texto) {
-  const gastoCategoria = texto.match(/Os gastos com (.+) aumentaram mais de 10%/i);
-  if (gastoCategoria) return `${gastoCategoria[1]} teve aumento acima de 10%.`;
-  if (/vendas caíram mais de 10%/i.test(texto)) return "Vendas caíram mais de 10% ante o período anterior.";
-  if (/despesas aumentaram mais de 10%/i.test(texto)) return "Despesas aumentaram mais de 10% ante o período anterior.";
-  const margem = texto.match(/A margem de resultado (subiu|caiu) ([\d,.]+) pontos percentuais/i);
-  if (margem) return `Margem ${margem[1]} ${margem[2]} p.p.`;
-  const categoria = texto.match(/Avalie os gastos registrados em (.+), que concentrou ([\d,.]+)%/i);
-  if (categoria) return `${categoria[1]} concentra ${categoria[2]}% das despesas.`;
-  if (/vendas registradas aumentaram/i.test(texto)) return "Vendas acima do período anterior.";
-  return texto;
-}
-
 function Comparacao({ analise }) {
   const { t, formatCurrency, language } = useAppSettings();
   const locale = getLocale(language);
@@ -140,10 +127,7 @@ export default function InteligenciaFinanceira() {
   }, [chaveAnalise, datas.fim, datas.inicio, estabelecimentoId, periodoValido, proprietarioId]);
 
   const observacoes = useMemo(() => {
-    const alertas = (analise?.alertas || []).map((texto) => ({ texto: resumirObservacao(texto), origem: "alerta" }));
-    const recomendacoes = (analise?.recomendacoes || []).map((texto) => ({ texto: resumirObservacao(texto), origem: "recomendacao" }));
-    const unicas = [...new Map([...alertas, ...recomendacoes].map((item) => [item.texto, item])).values()];
-    return unicas.slice(0, 3).map((item) => ({ ...item, texto: t(item.texto), tom: item.origem === "alerta" || /caiu|aumentaram|concentra/i.test(item.texto) ? "warning" : "positive" }));
+    return (analise?.observacoes || []).map((item) => ({ ...item, texto: t(item.texto) }));
   }, [analise, t]);
 
   const atualizarPeriodo = (tipo) => {

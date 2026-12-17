@@ -57,7 +57,8 @@ final class RelatorioPdfRenderer {
     private static final String OBSERVACAO = "Valor calculado com base nas vendas e despesas registradas no sistema. Não representa necessariamente o lucro líquido contábil.";
 
     record Resumo(String estabelecimento, LocalDate inicio, LocalDate fim, BigDecimal faturamento,
-            BigDecimal despesas, BigDecimal resultado, Map<String, BigDecimal> categorias) {}
+            BigDecimal despesas, BigDecimal resultado, Map<String, BigDecimal> categorias,
+            List<ObservacaoFinanceira> observacoes, String mensagemSemObservacoes) {}
 
     byte[] render(Resumo resumo, List<Venda> vendas, List<Despesa> despesas) {
         try (ByteArrayOutputStream output = new ByteArrayOutputStream()) {
@@ -68,6 +69,7 @@ final class RelatorioPdfRenderer {
 
             adicionarCabecalho(document, resumo);
             adicionarResumo(document, resumo);
+            adicionarObservacoes(document, resumo.observacoes(), resumo.mensagemSemObservacoes());
             adicionarCategorias(document, resumo.categorias());
             adicionarMovimentacoes(document, vendas, despesas);
 
@@ -164,6 +166,41 @@ final class RelatorioPdfRenderer {
                 resumo.resultado().signum() < 0 ? AMOUNT_OUT : GREEN));
         document.add(tabelaResumo);
         document.add(paragrafo(OBSERVACAO, fonte(8, Font.ITALIC, MUTED)));
+    }
+
+    private void adicionarObservacoes(Document document, List<ObservacaoFinanceira> observacoes,
+            String mensagemSemObservacoes) throws DocumentException {
+        adicionarTitulo(document, "Alertas e recomendações");
+        if (observacoes == null || observacoes.isEmpty()) {
+            document.add(paragrafo(mensagemSemObservacoes, fonte(9, Font.NORMAL, MUTED)));
+            return;
+        }
+
+        PdfPTable tabela = new PdfPTable(1);
+        tabela.setWidthPercentage(100);
+        tabela.setKeepTogether(true);
+        tabela.setSpacingAfter(4);
+        for (ObservacaoFinanceira observacao : observacoes) {
+            boolean atencao = "warning".equals(observacao.tom());
+            java.awt.Color destaque = atencao ? AMOUNT_OUT : GREEN;
+            PdfPCell celula = new PdfPCell();
+            celula.setBackgroundColor(atencao ? RED_PALE : GREEN_PALE);
+            celula.setBorderColor(BORDER);
+            celula.setBorderWidth(.6f);
+            celula.setPadding(9);
+            celula.addElement(new Paragraph(
+                    atencao ? "ATENÇÃO" : "RECOMENDAÇÃO",
+                    fonte(8, Font.BOLD, destaque)));
+            Paragraph texto = new Paragraph(observacao.texto(), fonte(9, Font.NORMAL, TEXT));
+            texto.setSpacingAfter(4);
+            celula.addElement(texto);
+            Paragraph resumo = new Paragraph();
+            resumo.add(new Phrase("Resumo: ", fonte(8, Font.BOLD, MUTED)));
+            resumo.add(new Phrase(observacao.resumo(), fonte(8, Font.NORMAL, MUTED)));
+            celula.addElement(resumo);
+            tabela.addCell(celula);
+        }
+        document.add(tabela);
     }
 
     private void adicionarCategorias(Document document, Map<String, BigDecimal> categorias) throws DocumentException {

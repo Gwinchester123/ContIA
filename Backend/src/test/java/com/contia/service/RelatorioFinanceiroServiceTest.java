@@ -69,9 +69,9 @@ class RelatorioFinanceiroServiceTest {
 
         assertTrue(pdf.length > 100);
         assertTrue(new String(pdf, 0, 5, java.nio.charset.StandardCharsets.US_ASCII).startsWith("%PDF-"));
-        verify(estabelecimentos).findByIdAndProprietarioId(15L, 7L);
-        verify(vendas).findByEstabelecimentoIdAndDataHoraBetween(eq(15L), any(), any());
-        verify(despesas).findByEstabelecimentoIdAndDataHoraBetween(eq(15L), any(), any());
+        verify(estabelecimentos, times(2)).findByIdAndProprietarioId(15L, 7L);
+        verify(vendas, times(2)).findByEstabelecimentoIdAndDataHoraBetween(eq(15L), any(), any());
+        verify(despesas, times(2)).findByEstabelecimentoIdAndDataHoraBetween(eq(15L), any(), any());
     }
 
     @Test
@@ -252,6 +252,42 @@ class RelatorioFinanceiroServiceTest {
         assertTrue(texto.contains("6,50"));
         assertEquals(new BigDecimal("11.50"), service.analisar(7L, 15L, inicio, fim).faturamento());
         leitor.close();
+    }
+
+    @Test
+    void pdfIncluiAvisosAtuaisEResumoDeAlertasNegativosERecomendacoesPositivas() throws Exception {
+        LocalDate inicio = LocalDate.of(2026, 3, 10);
+        LocalDate fim = LocalDate.of(2026, 3, 12);
+        LocalDateTime inicioAtual = inicio.atStartOfDay();
+        LocalDateTime fimAtual = fim.plusDays(1).atStartOfDay().minusNanos(1);
+        LocalDateTime inicioAnterior = inicio.minusDays(3).atStartOfDay();
+        LocalDateTime fimAnterior = inicio.minusDays(1).atTime(23, 59, 59, 999_999_999);
+        Venda vendaAtual = venda("120.00", inicio.atTime(10, 0));
+        Despesa despesaAtual = despesa("Aluguel", "90.00", inicio.atTime(12, 0));
+        Venda vendaAnterior = venda("100.00", inicio.minusDays(1).atTime(10, 0));
+        Despesa despesaAnterior = despesa("Aluguel", "80.00", inicio.minusDays(1).atTime(12, 0));
+        when(vendas.findByEstabelecimentoIdAndDataHoraBetween(15L, inicioAtual, fimAtual))
+                .thenReturn(List.of(vendaAtual));
+        when(despesas.findByEstabelecimentoIdAndDataHoraBetween(15L, inicioAtual, fimAtual))
+                .thenReturn(List.of(despesaAtual));
+        when(vendas.findByEstabelecimentoIdAndDataHoraBetween(15L, inicioAnterior, fimAnterior))
+                .thenReturn(List.of(vendaAnterior));
+        when(despesas.findByEstabelecimentoIdAndDataHoraBetween(15L, inicioAnterior, fimAnterior))
+                .thenReturn(List.of(despesaAnterior));
+
+        var leitor = new com.lowagie.text.pdf.PdfReader(service.gerarPdf(7L, 15L, inicio, fim));
+        StringBuilder texto = new StringBuilder();
+        for (int pagina = 1; pagina <= leitor.getNumberOfPages(); pagina++) {
+            texto.append(new com.lowagie.text.pdf.parser.PdfTextExtractor(leitor).getTextFromPage(pagina));
+        }
+        leitor.close();
+
+        assertTrue(texto.toString().contains("ATENÇÃO"));
+        assertTrue(texto.toString().contains("Aluguel teve aumento acima de 10%."));
+        assertTrue(texto.toString().contains("Os gastos desta categoria cresceram mais de 10%"));
+        assertTrue(texto.toString().contains("RECOMENDAÇÃO"));
+        assertTrue(texto.toString().contains("Vendas acima do período anterior."));
+        assertTrue(texto.toString().contains("O faturamento registrado cresceu em relação ao período anterior."));
     }
 
     private Venda venda(String total, LocalDateTime dataHora) {
