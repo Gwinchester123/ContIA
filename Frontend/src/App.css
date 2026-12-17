@@ -8,6 +8,10 @@
   box-sizing: border-box;
 }
 
+html:has(.dashboard-shell) {
+  scrollbar-gutter: stable;
+}
+
 body {
   font-family: Inter, Arial, sans-serif;
   background: #f7f8f6;
@@ -1663,13 +1667,25 @@ html[data-theme="dark"] .sale-description-details p {
   border: 1px solid #e1e6e2;
   border-radius: 7px;
   background: #fff;
-  color: #48695a;
   cursor: pointer;
+}
+
+.record-action:not(.danger) {
+  color: #287448;
+}
+
+.record-action.danger {
+  color: #b33a32;
 }
 
 .record-action:hover {
   background: #f2f6f3;
   color: #183c32;
+}
+
+.record-action:not(.danger):hover {
+  border-color: #cfe7d4;
+  color: #287448;
 }
 
 .record-action.danger:hover {
@@ -3751,19 +3767,19 @@ body:has(.login-page),
 
 html[data-theme="dark"] {
   color-scheme: dark;
-  --theme-background: #171d19;
-  --theme-surface: #202823;
-  --theme-surface-raised: #242d27;
-  --theme-surface-muted: #29342d;
-  --theme-surface-hover: #304037;
-  --theme-text: #e5ece6;
-  --theme-text-muted: #a7b2aa;
-  --theme-border: #39463d;
-  --theme-border-subtle: #303b33;
-  --theme-green: #174630;
-  --theme-green-hover: #20583b;
-  --theme-green-soft: #293e30;
-  --theme-green-text: #a4cdb0;
+  --theme-background: #181818;
+  --theme-surface: #222222;
+  --theme-surface-raised: #292929;
+  --theme-surface-muted: #303030;
+  --theme-surface-hover: #363636;
+  --theme-text: #ededed;
+  --theme-text-muted: #a8a8a8;
+  --theme-border: #3a3a3a;
+  --theme-border-subtle: #333333;
+  --theme-green: #237a4b;
+  --theme-green-hover: #2c8a58;
+  --theme-green-soft: #26382e;
+  --theme-green-text: #87c79e;
   --theme-danger: #f0aaa2;
   --theme-warning: #e6c27c;
 }
@@ -3809,7 +3825,7 @@ html[data-theme="dark"] .if-card {
 }
 
 html[data-theme="dark"] .mobile-toolbar {
-  background: rgba(23, 29, 25, 0.96);
+  background: rgba(24, 24, 24, 0.96);
 }
 
 html[data-theme="dark"] .expense-entry,
@@ -3834,27 +3850,32 @@ html[data-theme="dark"] .if-insight {
   border-color: var(--theme-border-subtle);
 }
 
-html[data-theme="dark"] .card-icon,
 html[data-theme="dark"] .sidebar a.active,
-html[data-theme="dark"] .profile-avatar,
-html[data-theme="dark"] .account-avatar,
 html[data-theme="dark"] .login-profile-choice,
 html[data-theme="dark"] .login-profile-choice button.active,
+html[data-theme="dark"] .insight-count,
+html[data-theme="dark"] .insight-marker,
+html[data-theme="dark"] .intelligence-live,
+html[data-theme="dark"] .intelligence-bar-track,
+html[data-theme="dark"] .if-insight-count,
+html[data-theme="dark"] .if-change.neutral {
+  background: var(--theme-green-soft);
+  border-color: var(--theme-border);
+}
+
+html[data-theme="dark"] .card-icon,
+html[data-theme="dark"] .profile-avatar,
+html[data-theme="dark"] .account-avatar,
 html[data-theme="dark"] .product-shortcut-icon,
 html[data-theme="dark"] .product-icon-picker-preview,
 html[data-theme="dark"] .settings-card-number,
 html[data-theme="dark"] .if-icon-badge,
 html[data-theme="dark"] .kpi-symbol,
 html[data-theme="dark"] .comparison-mark,
-html[data-theme="dark"] .insight-count,
-html[data-theme="dark"] .insight-marker,
-html[data-theme="dark"] .intelligence-live,
-html[data-theme="dark"] .intelligence-bar-track,
-html[data-theme="dark"] .if-period-chip,
-html[data-theme="dark"] .if-insight-count,
-html[data-theme="dark"] .if-change.neutral {
-  background: var(--theme-green-soft);
+html[data-theme="dark"] .if-period-chip {
+  background: var(--theme-surface-muted);
   border-color: var(--theme-border);
+  color: var(--theme-text);
 }
 
 html[data-theme="dark"] .expense-entry input,
@@ -3908,7 +3929,70 @@ html[data-theme="dark"] .sidebar-close,
 html[data-theme="dark"] .record-action {
   background: var(--theme-surface-raised);
   border-color: var(--theme-border);
-  color: var(--theme-text);
+}
+
+html[data-theme="dark"] .record-action:not(.danger),
+html[data-theme="dark"] .record-action:not(.danger) .svg-inline--fa {
+  color: #87c79e;
+}
+
+html[data-theme="dark"] .record-action.danger,
+html[data-theme="dark"] .record-action.danger .svg-inline--fa {
+  color: var(--theme-danger);
+}
+
+html[data-theme="dark"] .record-action:not(.danger):hover,
+html[data-theme="dark"] .record-action:not(.danger):hover .svg-inline--fa {
+  border-color: #365844;
+  color: #87c79e;
+}
+
+html[data-theme="dark"] .record-action.danger:hover,
+html[data-theme="dark"] .record-action.danger:hover .svg-inline--fa {
+  border-color: #5d403d;
+  background: #392a28;
+  color: #f0aaa2;
+}
+
+html[data-theme="dark"] .record-action:not(.danger) .svg-inline--fa,
+html[data-theme="dark"] .record-action:not(.danger):hover .svg-inline--fa {
+  color: #87c79e;
+}
+
+html[data-theme="dark"] .record-action.danger .svg-inline--fa,
+html[data-theme="dark"] .record-action.danger:hover .svg-inline--fa {
+  color: #f0aaa2;
+  fill: #f0aaa2;
+}
+
+html[data-theme="dark"] .record-action:not(.danger) .svg-inline--fa,
+html[data-theme="dark"] .record-action:not(.danger):hover .svg-inline--fa {
+  fill: #87c79e;
+}
+
+html[data-theme="dark"] .record-action:not(.danger) .svg-inline--fa,
+html[data-theme="dark"] .record-action:not(.danger) .svg-inline--fa path,
+html[data-theme="dark"] .record-action.danger .svg-inline--fa,
+html[data-theme="dark"] .record-action.danger .svg-inline--fa path {
+  fill: currentColor;
+}
+
+html[data-theme="dark"] .record-action:not(.danger) .svg-inline--fa {
+  color: #87c79e !important;
+  fill: #87c79e !important;
+}
+
+html[data-theme="dark"] .record-action:not(.danger) .svg-inline--fa path {
+  fill: #87c79e !important;
+}
+
+html[data-theme="dark"] .record-action.danger .svg-inline--fa {
+  color: #f0aaa2 !important;
+  fill: #f0aaa2 !important;
+}
+
+html[data-theme="dark"] .record-action.danger .svg-inline--fa path {
+  fill: #f0aaa2 !important;
 }
 
 html[data-theme="dark"] .theme-toggle:hover,
