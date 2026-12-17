@@ -30,6 +30,9 @@ public class Venda {
     @Column(nullable = false)
     private LocalDateTime dataHora;
 
+    @Column(columnDefinition = "TEXT")
+    private String descricao;
+
     @ManyToOne
     @JoinColumn(name = "estabelecimento_id", nullable = false)
     private Estabelecimento estabelecimento;
@@ -91,6 +94,14 @@ public class Venda {
 
     public void setDataHora(LocalDateTime dataHora) {
         this.dataHora = dataHora;
+    }
+
+    public String getDescricao() {
+        return descricao;
+    }
+
+    public void setDescricao(String descricao) {
+        this.descricao = descricao;
     }
 
     public Estabelecimento getEstabelecimento() {

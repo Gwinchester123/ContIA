@@ -18,6 +18,7 @@ import {
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faChevronDown,
+  faMagnifyingGlass,
   faMinus,
   faPenToSquare,
   faPlus,
@@ -183,12 +184,14 @@ export default function Vendas({ somenteMinhas = false }) {
   const [estabelecimentoId, setEstabelecimentoId] = useState(getSessionEstablishment());
   const [produtos, setProdutos] = useState(() => getProducts(getSessionEstablishment()));
   const [buscaProduto, setBuscaProduto] = useState("");
+  const [buscaVenda, setBuscaVenda] = useState("");
   const [seletorIconeAberto, setSeletorIconeAberto] = useState(false);
   const [buscaIcone, setBuscaIcone] = useState("");
   const [produtoExclusaoPendente, setProdutoExclusaoPendente] = useState(null);
   const [produtoEditandoId, setProdutoEditandoId] = useState(null);
   const [formProduto, setFormProduto] = useState(FORM_PRODUTO_VAZIO);
   const [itens, setItens] = useState([novoItem()]);
+  const [descricao, setDescricao] = useState("");
   const [editandoId, setEditandoId] = useState(null);
   const [carregando, setCarregando] = useState(true);
   const [salvando, setSalvando] = useState(false);
@@ -269,6 +272,14 @@ export default function Vendas({ somenteMinhas = false }) {
     const consulta = buscaProduto.trim().toLocaleLowerCase("pt-BR");
     return produtos.filter((produto) => produto.nome.toLocaleLowerCase("pt-BR").includes(consulta));
   }, [buscaProduto, produtos]);
+  const vendasFiltradas = useMemo(() => {
+    const consulta = buscaVenda.trim().toLocaleLowerCase("pt-BR");
+    if (!consulta) return vendas;
+    return vendas.filter((venda) =>
+      (venda.descricao || "").toLocaleLowerCase("pt-BR").includes(consulta)
+      || itensDaVenda(venda).some((item) =>
+        (item.produto || "").toLocaleLowerCase("pt-BR").includes(consulta)));
+  }, [buscaVenda, vendas]);
   const iconesFiltrados = useMemo(() => buscarIconesProduto(buscaIcone), [buscaIcone]);
   const iconeSelecionado = encontrarIconeProduto(formProduto.icone);
   const iconeSugerido = encontrarIconeProduto(formProduto.icone)
@@ -280,6 +291,7 @@ export default function Vendas({ somenteMinhas = false }) {
   };
 
   const preencherFormulario = (venda) => {
+    setDescricao(venda.descricao || "");
     setItens(itensDaVenda(venda).map((item) => ({
       key: createId(),
       produto: item.produto || "",
@@ -290,6 +302,7 @@ export default function Vendas({ somenteMinhas = false }) {
 
   const limparFormulario = () => {
     setEditandoId(null);
+    setDescricao("");
     setItens([novoItem()]);
   };
 
@@ -411,7 +424,11 @@ export default function Vendas({ somenteMinhas = false }) {
       const resposta = await apiFetch(editandoId ? `${API}/vendas/${editandoId}` : `${API}/vendas`, {
         method: editandoId ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ estabelecimentoId: Number(estabelecimentoId), itens: montarItensRequest() }),
+        body: JSON.stringify({
+          estabelecimentoId: Number(estabelecimentoId),
+          itens: montarItensRequest(),
+          descricao: descricao.trim() || null,
+        }),
       });
       if (!resposta.ok) throw new Error((await resposta.text()) || "Não foi possível salvar a venda.");
 
@@ -527,13 +544,16 @@ export default function Vendas({ somenteMinhas = false }) {
               </div>
               {produtos.length > 0 && (
                 <label className="product-search">
-                  <input
-                    type="search"
-                    value={buscaProduto}
-                    onChange={(event) => setBuscaProduto(event.target.value)}
-                    placeholder={t("Buscar produto")}
-                    aria-label={t("Buscar produto")}
-                  />
+                  <span className="search-input-wrapper">
+                    <FontAwesomeIcon className="search-input-icon" icon={faMagnifyingGlass} aria-hidden="true" />
+                    <input
+                      type="search"
+                      value={buscaProduto}
+                      onChange={(event) => setBuscaProduto(event.target.value)}
+                      placeholder={t("Buscar produto")}
+                      aria-label={t("Buscar produto")}
+                    />
+                  </span>
                 </label>
               )}
             </div>
@@ -699,6 +719,16 @@ export default function Vendas({ somenteMinhas = false }) {
               ))}
             </div>
 
+            <label className="sale-description-field">
+              {t("Descrição (opcional)")}
+              <textarea
+                value={descricao}
+                onChange={(event) => setDescricao(event.target.value)}
+                rows="3"
+                placeholder={t("Adicione uma observação sobre esta venda")}
+              />
+            </label>
+
             <div className="sale-form-footer">
               <div className="sale-form-buttons">
                 <button className="profile-back-button" type="button" onClick={() => setItens((atuais) => [...atuais, novoItem()])}>
@@ -715,21 +745,41 @@ export default function Vendas({ somenteMinhas = false }) {
               {editandoId && <button className="profile-back-button" type="button" onClick={limparFormulario}>{t("Cancelar")}</button>}
             </div>
           </form>
-          {sucesso && <p role="status">{t(sucesso)}</p>}
-          {erro && <p className="error-message" role="alert">{t(erro)}</p>}
+          {sucesso && <p className="sales-feedback sales-feedback-success" role="status">{t(sucesso)}</p>}
+          {erro && <p className="sales-feedback sales-feedback-error" role="alert">{t(erro)}</p>}
         </div>}
 
         <h3>{t(somenteMinhas ? "Minhas vendas" : proprietario ? "Vendas registradas" : "Minhas vendas")}</h3>
+        <label className="sales-search">
+          <span>{t("Pesquisar vendas")}</span>
+          <span className="search-input-wrapper">
+            <FontAwesomeIcon className="search-input-icon" icon={faMagnifyingGlass} aria-hidden="true" />
+            <input
+              type="search"
+              value={buscaVenda}
+              onChange={(event) => setBuscaVenda(event.target.value)}
+              placeholder={t("Buscar por descrição ou produto")}
+              aria-label={t("Buscar vendas por descrição ou nome do produto")}
+            />
+          </span>
+        </label>
         {carregando ? (
           <p>{t("Carregando vendas...")}</p>
         ) : vendas.length === 0 ? (
           <p>{t("Nenhuma venda registrada.")}</p>
+        ) : vendasFiltradas.length === 0 ? (
+          <p>{t("Nenhuma venda encontrada.")}</p>
         ) : (
           <div className="table-wrapper">
-            <table className="responsive-table sales-table">
+            <table className={`responsive-table sales-table${proprietario ? " sales-table-owner" : ""}`}>
               <thead>
                 <tr>
-                  <th>{t("Itens")}</th>
+                  <th>
+                    <div className="sales-items-heading">
+                      <span>{t("Itens")}</span>
+                      <span>{t("Subtotal")}</span>
+                    </div>
+                  </th>
                   <th>{t("Total")}</th>
                   <th>{t("Data e horário")}</th>
                   <th>{t("Responsável")}</th>
@@ -737,9 +787,10 @@ export default function Vendas({ somenteMinhas = false }) {
                 </tr>
               </thead>
               <tbody>
-                {vendas.map((venda) => (
+                {vendasFiltradas.map((venda) => (
                   <tr key={venda.id}>
                     <td data-label={t("Itens")}>
+                      <div className="sale-item-list-heading">{t("Subtotal")}</div>
                       <ul className="sale-item-list">
                         {itensDaVenda(venda).map((item, index) => (
                           <li key={item.id || `${venda.id}-${index}`}>
@@ -748,6 +799,12 @@ export default function Vendas({ somenteMinhas = false }) {
                           </li>
                         ))}
                       </ul>
+                      {venda.descricao && (
+                        <details className="sale-description-details">
+                          <summary>{t("Ver descrição")}</summary>
+                          <p>{venda.descricao}</p>
+                        </details>
+                      )}
                     </td>
                     <td data-label={t("Total")}><strong>{formatCurrency(Number(venda.total))}</strong></td>
                     <td data-label={t("Data e horário")}>{formatDateTime(venda.dataHora)}</td>

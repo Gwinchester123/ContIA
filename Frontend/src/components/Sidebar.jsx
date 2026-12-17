@@ -12,7 +12,6 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { useAppSettings } from "../context/AppSettingsContext";
 import Logo from "./Logo";
-import ThemeToggle from "./ThemeToggle";
 
 const menuBase = [
   { label: 'Visão geral', path: '/dashboard', icon: faBarsProgress },
@@ -45,7 +44,6 @@ export default function Sidebar({ onNavigate, profile, premium }) {
         <NavLink className="brand brand-link" to="/dashboard" onClick={handleNavigate} aria-label={t("Ir para a tela inicial")}>
           <Logo />
         </NavLink>
-        <ThemeToggle />
         <button className="sidebar-close" type="button" aria-label={t("Fechar menu")} onClick={onNavigate}>
           <FontAwesomeIcon className="sidebar-close-icon" icon={faXmark} aria-hidden="true" />
         </button>

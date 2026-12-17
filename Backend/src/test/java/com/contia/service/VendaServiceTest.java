@@ -71,6 +71,39 @@ class VendaServiceTest {
     }
 
     @Test
+    void normalizaDescricaoOpcionalAoRegistrarVenda() {
+        Estabelecimento estabelecimento = estabelecimento(12L);
+        when(estabelecimentos.findById(12L)).thenReturn(Optional.of(estabelecimento));
+        when(estabelecimentos.findByIdAndProprietarioId(12L, 7L)).thenReturn(Optional.of(estabelecimento));
+        when(proprietarios.findById(7L)).thenReturn(Optional.of(new Proprietario()));
+        List<VendaService.ItemEntrada> itens = List.of(
+                new VendaService.ItemEntrada("Café", 1, new BigDecimal("4.50")));
+
+        Venda comDescricao = service.registrar(12L, itens, "  Café da manhã  ",
+                UsuarioAutenticado.proprietario(7L));
+        Venda semDescricao = service.registrar(12L, itens, "   ",
+                UsuarioAutenticado.proprietario(7L));
+
+        assertEquals("Café da manhã", comDescricao.getDescricao());
+        assertNull(semDescricao.getDescricao());
+    }
+
+    @Test
+    void atualizarAlteraDescricaoDaVenda() {
+        Estabelecimento estabelecimento = estabelecimento(12L);
+        Venda venda = new Venda();
+        venda.setEstabelecimento(estabelecimento);
+        when(estabelecimentos.findByIdAndProprietarioId(12L, 7L)).thenReturn(Optional.of(estabelecimento));
+        when(vendas.findById(44L)).thenReturn(Optional.of(venda));
+
+        Venda atualizada = service.atualizar(44L, 12L,
+                List.of(new VendaService.ItemEntrada("Café", 1, new BigDecimal("4.50"))),
+                " Observação editada ", UsuarioAutenticado.proprietario(7L));
+
+        assertEquals("Observação editada", atualizada.getDescricao());
+    }
+
+    @Test
     void funcionarioEAssociadoAutomaticamenteEListagemFiltraPorEle() {
         Funcionario funcionario = funcionario(28L, 12L);
         UsuarioAutenticado identidade = new UsuarioAutenticado(28L, PerfilAcesso.FUNCIONARIO, 12L);

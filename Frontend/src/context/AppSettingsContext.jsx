@@ -44,7 +44,7 @@ export function AppSettingsProvider({ children }) {
     document.documentElement.style.colorScheme = theme;
     document.querySelector('meta[name="theme-color"]')?.setAttribute(
       "content",
-      theme === "dark" ? "#171d19" : "#183c32",
+      theme === "dark" ? "#181818" : "#183c32",
     );
     try {
       localStorage.setItem(THEME_STORAGE_KEY, theme);
