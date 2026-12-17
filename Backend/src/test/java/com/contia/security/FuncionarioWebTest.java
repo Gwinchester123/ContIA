@@ -185,7 +185,7 @@ class FuncionarioWebTest {
     @Test
     void funcionarioSoRegistraVendaNoEstabelecimentoAssociado() throws Exception {
         Venda venda = venda(9L);
-        when(vendaService.registrar(eq(9L), anyList(), any())).thenReturn(venda);
+        when(vendaService.registrar(eq(9L), anyList(), isNull(), any())).thenReturn(venda);
         mvc.perform(post("/api/vendas").header("X-Contia", "1").cookie(new jakarta.servlet.http.Cookie("access_token", tokenFuncionario(71L, 9L)))
                         .contentType("application/json")
                         .content("{\"estabelecimentoId\":9,\"produto\":\"Café\",\"quantidade\":1,\"valorUnitario\":5.00}"))
@@ -196,7 +196,7 @@ class FuncionarioWebTest {
                 .andExpect(status().isForbidden());
         mvc.perform(get("/api/vendas/estabelecimento/9").cookie(new jakarta.servlet.http.Cookie("access_token", tokenFuncionario(71L, 9L))))
                 .andExpect(status().isOk());
-        verify(vendaService, times(1)).registrar(any(), anyList(), any());
+        verify(vendaService, times(1)).registrar(any(), anyList(), isNull(), any());
     }
 
     @Test
@@ -204,14 +204,15 @@ class FuncionarioWebTest {
         Venda venda = venda(9L);
         venda.setTotal(new BigDecimal("11.50"));
         venda.setFuncionarioResponsavel(funcionario(71L, "Ana Lima", "ana@contia.com", 9L, true, "senha"));
+        venda.setDescricao("Mesa reservada");
         venda.getItens().clear();
         venda.adicionarItem(item("Café", 1, "5.00", "5.00"));
         venda.adicionarItem(item("Pão", 2, "3.25", "6.50"));
-        when(vendaService.registrar(eq(9L), anyList(), any())).thenReturn(venda);
+        when(vendaService.registrar(eq(9L), anyList(), eq("Mesa reservada"), any())).thenReturn(venda);
 
         mvc.perform(post("/api/vendas").header("X-Contia", "1").cookie(new jakarta.servlet.http.Cookie("access_token", tokenFuncionario(71L, 9L)))
                         .contentType("application/json")
-                        .content("{\"estabelecimentoId\":9,\"itens\":["
+                        .content("{\"estabelecimentoId\":9,\"descricao\":\"Mesa reservada\",\"itens\":["
                                 + "{\"produto\":\"Café\",\"quantidade\":1,\"valorUnitario\":5.00,\"subtotal\":9999},"
                                 + "{\"produto\":\"Pão\",\"quantidade\":2,\"valorUnitario\":3.25,\"subtotal\":-1}],\"total\":1}"))
                 .andExpect(status().isOk())
@@ -219,10 +220,11 @@ class FuncionarioWebTest {
                 .andExpect(jsonPath("$.total").value(11.50))
                 .andExpect(jsonPath("$.responsavelId").value(71))
                 .andExpect(jsonPath("$.responsavelNome").value("Ana Lima"))
-                .andExpect(jsonPath("$.responsavelPerfil").value("FUNCIONARIO"));
+                .andExpect(jsonPath("$.responsavelPerfil").value("FUNCIONARIO"))
+                .andExpect(jsonPath("$.descricao").value("Mesa reservada"));
 
         ArgumentCaptor<List<VendaService.ItemEntrada>> captor = ArgumentCaptor.forClass(List.class);
-        verify(vendaService).registrar(eq(9L), captor.capture(), any());
+        verify(vendaService).registrar(eq(9L), captor.capture(), eq("Mesa reservada"), any());
         assertEquals(2, captor.getValue().size());
         assertEquals(new BigDecimal("5.00"), captor.getValue().get(0).valorUnitario());
         assertEquals(new BigDecimal("3.25"), captor.getValue().get(1).valorUnitario());

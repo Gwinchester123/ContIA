@@ -30,7 +30,7 @@ public class VendaController {
     public VendaResposta registrar(@RequestBody VendaRequest request,
             @AuthenticationPrincipal UsuarioAutenticado usuario) {
         escopoService.validar(request.estabelecimentoId(), usuario);
-        Venda venda = vendaService.registrar(request.estabelecimentoId(), itens(request), usuario);
+        Venda venda = vendaService.registrar(request.estabelecimentoId(), itens(request), request.descricao(), usuario);
         return converterResposta(venda);
     }
 
@@ -71,6 +71,7 @@ public class VendaController {
                 vendaId,
                 request.estabelecimentoId(),
                 itens(request),
+                request.descricao(),
                 usuario));
     }
 
@@ -112,7 +113,8 @@ public class VendaController {
                 responsavelPerfil,
                 primeiro.produto(),
                 primeiro.quantidade(),
-                primeiro.valorUnitario()
+                primeiro.valorUnitario(),
+                venda.getDescricao()
         );
     }
 
@@ -140,7 +142,8 @@ public class VendaController {
             String produto,
             Integer quantidade,
             BigDecimal valorUnitario,
-            BigDecimal total
+            BigDecimal total,
+            String descricao
     ) {}
 
     public record ItemRequest(String produto, Integer quantidade, BigDecimal valorUnitario, BigDecimal subtotal) {}
@@ -160,7 +163,8 @@ public class VendaController {
             String responsavelPerfil,
             String produto,
             Integer quantidade,
-            BigDecimal valorUnitario
+            BigDecimal valorUnitario,
+            String descricao
     ) {}
 }
 

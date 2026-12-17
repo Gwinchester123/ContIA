@@ -45,6 +45,12 @@ public class VendaService {
 
     @Transactional
     public Venda registrar(Long estabelecimentoId, List<ItemEntrada> entradas, UsuarioAutenticado usuario) {
+        return registrar(estabelecimentoId, entradas, null, usuario);
+    }
+
+    @Transactional
+    public Venda registrar(Long estabelecimentoId, List<ItemEntrada> entradas, String descricao,
+            UsuarioAutenticado usuario) {
         List<ItemCalculado> itens = validarECalcular(entradas);
         Estabelecimento estabelecimento = estabelecimentoRepository.findById(estabelecimentoId)
                 .orElseThrow(() -> new IllegalArgumentException("Estabelecimento não encontrado."));
@@ -52,6 +58,7 @@ public class VendaService {
         Venda venda = new Venda();
         venda.setEstabelecimento(estabelecimento);
         venda.setDataHora(LocalDateTime.now(FUSO_HORARIO));
+        venda.setDescricao(normalizarDescricao(descricao));
         atribuirResponsavel(venda, usuario, estabelecimentoId);
 
         BigDecimal total = BigDecimal.ZERO;
@@ -121,7 +128,7 @@ public class VendaService {
     }
 
     @Transactional
-    public Venda atualizar(Long vendaId, Long estabelecimentoId, List<ItemEntrada> entradas,
+    public Venda atualizar(Long vendaId, Long estabelecimentoId, List<ItemEntrada> entradas, String descricao,
             UsuarioAutenticado usuario) {
         validarAcessoEstabelecimento(estabelecimentoId, usuario);
         exigirProprietario(usuario);
@@ -132,6 +139,7 @@ public class VendaService {
             throw new IllegalArgumentException("Venda não encontrada para este estabelecimento.");
         }
 
+        venda.setDescricao(normalizarDescricao(descricao));
         venda.setItens(new ArrayList<>());
         BigDecimal total = BigDecimal.ZERO;
         for (int index = 0; index < itens.size(); index++) {
@@ -255,6 +263,10 @@ public class VendaService {
 
     private String normalizarNome(String nome) {
         return nome.trim().replaceAll("\\s+", " ").toLowerCase(Locale.forLanguageTag("pt-BR"));
+    }
+
+    private String normalizarDescricao(String descricao) {
+        return descricao == null || descricao.isBlank() ? null : descricao.trim();
     }
 
     public record SugestaoItem(String produto, BigDecimal ultimoPreco) {}
