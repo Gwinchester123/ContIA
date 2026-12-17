@@ -1357,49 +1357,51 @@ td:first-child {
   overflow-wrap: anywhere;
 }
 
-.sales-table th:first-child,
-.sales-table td:first-child {
-  width: 48%;
-}
+@media (width > 600px) {
+  .sales-table th:first-child,
+  .sales-table td:first-child {
+    width: 48%;
+  }
 
-.sales-table th:nth-child(2),
-.sales-table td:nth-child(2) {
-  width: 14%;
-}
+  .sales-table th:nth-child(2),
+  .sales-table td:nth-child(2) {
+    width: 14%;
+  }
 
-.sales-table th:nth-child(3),
-.sales-table td:nth-child(3) {
-  width: 18%;
-}
+  .sales-table th:nth-child(3),
+  .sales-table td:nth-child(3) {
+    width: 18%;
+  }
 
-.sales-table th:nth-child(4),
-.sales-table td:nth-child(4) {
-  width: 20%;
-}
+  .sales-table th:nth-child(4),
+  .sales-table td:nth-child(4) {
+    width: 20%;
+  }
 
-.sales-table-owner th:first-child,
-.sales-table-owner td:first-child {
-  width: 40%;
-}
+  .sales-table-owner th:first-child,
+  .sales-table-owner td:first-child {
+    width: 40%;
+  }
 
-.sales-table-owner th:nth-child(2),
-.sales-table-owner td:nth-child(2) {
-  width: 13%;
-}
+  .sales-table-owner th:nth-child(2),
+  .sales-table-owner td:nth-child(2) {
+    width: 13%;
+  }
 
-.sales-table-owner th:nth-child(3),
-.sales-table-owner td:nth-child(3) {
-  width: 17%;
-}
+  .sales-table-owner th:nth-child(3),
+  .sales-table-owner td:nth-child(3) {
+    width: 17%;
+  }
 
-.sales-table-owner th:nth-child(4),
-.sales-table-owner td:nth-child(4) {
-  width: 18%;
-}
+  .sales-table-owner th:nth-child(4),
+  .sales-table-owner td:nth-child(4) {
+    width: 18%;
+  }
 
-.sales-table-owner th:last-child,
-.sales-table-owner td:last-child {
-  width: 112px;
+  .sales-table-owner th:last-child,
+  .sales-table-owner td:last-child {
+    width: 112px;
+  }
 }
 
 .sales-items-heading {
