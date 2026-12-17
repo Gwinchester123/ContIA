@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { apiFetch, clearSessionUser, setSessionUser } from "../data/financeStorage";
+import { apiFetch, authenticate, cookieFetch, restoreSession } from "../data/financeStorage";
 import { API_BASE_URL, apiUrl } from "../data/api";
 import PasswordVisibilityButton from "../components/PasswordVisibilityButton";
 import AuthBrand from "../components/AuthBrand";
@@ -17,28 +17,63 @@ export default function Login() {
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
   const [mostrarSenha, setMostrarSenha] = useState(false);
+  const [verificando, setVerificando] = useState(true);
+  const [falhaSessao, setFalhaSessao] = useState(false);
   const mensagem = location.state?.mensagem || "";
+
+  useEffect(() => {
+    if (!verificando) return;
+    let ativo = true;
+    queueMicrotask(async () => {
+      if (!ativo) return;
+      try {
+        const account = await restoreSession();
+        if (!ativo) return;
+        if (account) {
+          navigate(account.perfil === "FUNCIONARIO" ? "/dashboard/vendas" : "/dashboard", { replace: true });
+          return;
+        }
+        setFalhaSessao(false);
+      } catch {
+        if (!ativo) return;
+        setFalhaSessao(true);
+      }
+      setVerificando(false);
+    });
+    return () => { ativo = false; };
+  }, [navigate, verificando]);
+
+  if (verificando) return <main className="auth-page"><p role="status">{t("Verificando acesso...")}</p></main>;
+  if (falhaSessao) {
+    return (
+      <main className="session-retry">
+        <div>
+          <p role="alert">{t("Não foi possível validar sua sessão agora. Verifique sua conexão e tente novamente.")}</p>
+          <button type="button" className="primary-button" onClick={() => setVerificando(true)}>
+            {t("Tentar novamente")}
+          </button>
+        </div>
+      </main>
+    );
+  }
 
   const entrar = async (event) => {
     event.preventDefault();
     setErro("");
     setCarregando(true);
     try {
-      let resposta = await fetch(`${API}/proprietarios/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, senha }),
-      });
-      if (!resposta.ok && [400, 401, 403, 404].includes(resposta.status)) {
-        resposta = await fetch(`${API}/funcionarios/login`, {
+      const account = await authenticate(async () => {
+        const options = {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ email, senha }),
-        });
-      }
-      if (!resposta.ok) throw new Error((await resposta.text()) || "E-mail ou senha inválidos.");
-      const account = await resposta.json();
-      setSessionUser(account);
+        };
+        const resposta = await cookieFetch(API + "/proprietarios/login", options);
+        if ([400, 401, 404].includes(resposta.status)) {
+          return cookieFetch(API + "/funcionarios/login", options);
+        }
+        return resposta;
+      });
       if (account.perfil === "PROPRIETARIO") {
         try {
           const respostaEstabelecimentos = await apiFetch(
@@ -61,7 +96,6 @@ export default function Login() {
       }
       navigate(account.perfil === "FUNCIONARIO" ? "/dashboard/vendas" : "/dashboard");
     } catch (error) {
-      clearSessionUser();
       setErro(error.message || "Não foi possível conectar ao servidor.");
     } finally {
       setCarregando(false);

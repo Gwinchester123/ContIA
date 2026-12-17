@@ -6,7 +6,7 @@ import AuthBrand from "../components/AuthBrand";
 async function enviarRequisicao(payload) {
   const response = await fetch("/api/password-reset", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "X-Contia": "1" },
     body: JSON.stringify(payload),
   });
   const data = await response.json().catch(() => ({}));

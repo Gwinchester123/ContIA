@@ -24,9 +24,9 @@ public class TokenAutenticacaoFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
             FilterChain filterChain) throws ServletException, IOException {
-        String header = request.getHeader("Authorization");
-        if (header != null && header.startsWith("Bearer ")) {
-            UsuarioAutenticado usuario = tokenService.autenticar(header.substring(7).trim());
+        var cookie = org.springframework.web.util.WebUtils.getCookie(request, "access_token");
+        if (cookie != null) {
+            UsuarioAutenticado usuario = tokenService.autenticar(cookie.getValue());
             if (usuario != null) {
                 String role = "ROLE_" + usuario.perfil().name();
                 var auth = new UsernamePasswordAuthenticationToken(usuario, null,

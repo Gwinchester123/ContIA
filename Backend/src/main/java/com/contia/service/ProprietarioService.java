@@ -5,16 +5,21 @@ import com.contia.model.Proprietario;
 import com.contia.repository.ProprietarioRepository;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+import com.contia.security.RefreshTokenRepository;
+import java.time.Instant;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class ProprietarioService {
+    private final RefreshTokenRepository refreshTokens;
 
     private final ProprietarioRepository proprietarioRepository;
     private final BCryptPasswordEncoder passwordEncoder;
 
-    public ProprietarioService(ProprietarioRepository proprietarioRepository) {
+    public ProprietarioService(RefreshTokenRepository refreshTokens, ProprietarioRepository proprietarioRepository) {
+        this.refreshTokens = refreshTokens;
         this.proprietarioRepository = proprietarioRepository;
         this.passwordEncoder = new BCryptPasswordEncoder();
     }
@@ -99,6 +104,7 @@ public class ProprietarioService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Proprietário não encontrado."));
     }
 
+    @Transactional
     public void alterarSenha(Long proprietarioId, String senhaAtual, String novaSenha) {
         Proprietario proprietario = buscarPorId(proprietarioId);
         if (senhaAtual == null || senhaAtual.isBlank() || novaSenha == null || novaSenha.isBlank()) {
@@ -114,6 +120,7 @@ public class ProprietarioService {
             throw new IllegalArgumentException("A nova senha deve ser diferente da senha atual.");
         }
         proprietario.setSenha(passwordEncoder.encode(novaSenha));
+        refreshTokens.revogarTodos(com.contia.security.PerfilAcesso.PROPRIETARIO, proprietarioId, Instant.now());
         proprietarioRepository.save(proprietario);
     }
 }

@@ -9,6 +9,9 @@ import com.contia.security.PerfilAcesso;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+import com.contia.security.RefreshTokenRepository;
+import java.time.Instant;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 
@@ -16,13 +19,15 @@ import java.util.List;
 
 @Service
 public class FuncionarioService {
+    private final RefreshTokenRepository refreshTokens;
     private final FuncionarioRepository funcionarios;
     private final EstabelecimentoRepository estabelecimentos;
     private final ProprietarioRepository proprietarios;
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-    public FuncionarioService(FuncionarioRepository funcionarios, EstabelecimentoRepository estabelecimentos,
+    public FuncionarioService(RefreshTokenRepository refreshTokens, FuncionarioRepository funcionarios, EstabelecimentoRepository estabelecimentos,
             ProprietarioRepository proprietarios) {
+        this.refreshTokens = refreshTokens;
         this.funcionarios = funcionarios;
         this.estabelecimentos = estabelecimentos;
         this.proprietarios = proprietarios;
@@ -55,6 +60,7 @@ public class FuncionarioService {
         return buscarDoProprietario(proprietarioId, funcionarioId);
     }
 
+    @Transactional
     public Funcionario atualizar(Long proprietarioId, Long funcionarioId, String nome, String email, String senha) {
         validarNomeEmail(nome, email);
         Funcionario funcionario = buscarDoProprietario(proprietarioId, funcionarioId);
@@ -65,13 +71,16 @@ public class FuncionarioService {
         if (senha != null && !senha.isBlank()) {
             validarSenha(senha);
             funcionario.setSenha(passwordEncoder.encode(senha));
+            refreshTokens.revogarTodos(PerfilAcesso.FUNCIONARIO, funcionarioId, Instant.now());
         }
         return funcionarios.save(funcionario);
     }
 
+    @Transactional
     public Funcionario alterarSituacao(Long proprietarioId, Long funcionarioId, boolean ativo) {
         Funcionario funcionario = buscarDoProprietario(proprietarioId, funcionarioId);
         funcionario.setAtivo(ativo);
+        if (!ativo) refreshTokens.revogarTodos(PerfilAcesso.FUNCIONARIO, funcionarioId, Instant.now());
         return funcionarios.save(funcionario);
     }
 

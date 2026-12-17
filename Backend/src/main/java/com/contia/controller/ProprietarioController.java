@@ -2,7 +2,9 @@ package com.contia.controller;
 
 import com.contia.model.Proprietario;
 import com.contia.security.PerfilAcesso;
-import com.contia.security.SessaoTokenService;
+import com.contia.security.Sessoes;
+import com.contia.security.Limites;
+import jakarta.servlet.http.HttpServletResponse;
 import com.contia.security.UsuarioAutenticado;
 import com.contia.service.ProprietarioService;
 import org.springframework.http.HttpStatus;
@@ -15,11 +17,13 @@ import org.springframework.web.bind.annotation.*;
 public class ProprietarioController {
 
     private final ProprietarioService proprietarioService;
-    private final SessaoTokenService tokenService;
+    private final Sessoes sessoes;
+    private final Limites limites;
 
-    public ProprietarioController(ProprietarioService proprietarioService, SessaoTokenService tokenService) {
+    public ProprietarioController(ProprietarioService proprietarioService, Sessoes sessoes, Limites limites) {
+        this.limites = limites;
         this.proprietarioService = proprietarioService;
-        this.tokenService = tokenService;
+        this.sessoes = sessoes;
     }
 
     @GetMapping("/me")
@@ -30,8 +34,9 @@ public class ProprietarioController {
 
     @PutMapping("/senha")
     public ResponseEntity<Void> alterarSenha(@RequestBody AlterarSenhaRequest request,
-            @AuthenticationPrincipal UsuarioAutenticado usuario) {
+            @AuthenticationPrincipal UsuarioAutenticado usuario, HttpServletResponse response) {
         proprietarioService.alterarSenha(usuario.id(), request.senhaAtual(), request.novaSenha());
+        Sessoes.limpar(response);
         return ResponseEntity.noContent().build();
     }
 
@@ -40,20 +45,18 @@ public class ProprietarioController {
 
     @PostMapping
     public ResponseEntity<ProprietarioResposta> cadastrar(
-            @RequestBody Proprietario proprietario) {
+            @RequestBody Proprietario proprietario, HttpServletResponse response) {
 
+        limites.cadastro();
         Proprietario salvo = proprietarioService.cadastrar(proprietario);
 
-        ProprietarioResposta resposta = new ProprietarioResposta(
-                salvo.getId(),
-                salvo.getNome(),
-                salvo.getEmail(),
-                salvo.getTelefone(),
-                tokenService.emitir(UsuarioAutenticado.proprietario(salvo.getId()), salvo.getSenha()),
-                PerfilAcesso.PROPRIETARIO.name()
-        );
+        return ResponseEntity.status(HttpStatus.CREATED).body(iniciarSessao(salvo, response));
+    }
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(resposta);
+    private ProprietarioResposta iniciarSessao(Proprietario conta, HttpServletResponse response) {
+        sessoes.iniciar(UsuarioAutenticado.proprietario(conta.getId()), conta.getSenha(), response);
+        return new ProprietarioResposta(conta.getId(), conta.getNome(), conta.getEmail(), conta.getTelefone(),
+                PerfilAcesso.PROPRIETARIO.name());
     }
 
     public record ProprietarioResposta(
@@ -61,7 +64,6 @@ public class ProprietarioController {
             String nome,
             String email,
             String telefone,
-            String token,
             String perfil
     ) {
     }
@@ -72,28 +74,13 @@ public class ProprietarioController {
     }
 
     @PostMapping("/login")
-public ResponseEntity<?> login(@RequestBody LoginRequest dados) {
+    public ResponseEntity<ProprietarioResposta> login(@RequestBody LoginRequest dados, HttpServletResponse response) {
+        limites.limparSeNecessario();
+        String reserva = limites.login(dados.email(), PerfilAcesso.PROPRIETARIO);
+        Proprietario proprietario = proprietarioService.autenticar(dados.email(), dados.senha());
+        limites.sucesso(reserva);
+        return ResponseEntity.ok(iniciarSessao(proprietario, response));
+    }
 
-    Proprietario proprietario = proprietarioService.autenticar(
-            dados.email(),
-            dados.senha()
-    );
-
-    LoginResposta resposta = new LoginResposta(
-            proprietario.getId(),
-            proprietario.getNome(),
-            proprietario.getEmail(),
-            proprietario.getTelefone(),
-            tokenService.emitir(UsuarioAutenticado.proprietario(proprietario.getId()), proprietario.getSenha()),
-            PerfilAcesso.PROPRIETARIO.name()
-    );
-
-    return ResponseEntity.ok(resposta);
-}
-
-public record LoginRequest(String email, String senha) {
-}
-
-public record LoginResposta(Long id, String nome, String email, String telefone, String token, String perfil) {
-}
+    public record LoginRequest(String email, String senha) {}
 }

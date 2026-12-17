@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
-import { clearSessionUser, getSessionName } from "../data/financeStorage";
+import { logout, getSessionName } from "../data/financeStorage";
 import { useAppSettings } from "../context/AppSettingsContext";
 
 export default function AccountMenu({ profile }) {
@@ -24,9 +24,13 @@ export default function AccountMenu({ profile }) {
     };
   }, []);
 
-  const sair = () => {
-    clearSessionUser();
-    navigate("/login", { replace: true });
+  const sair = async () => {
+    try {
+      await logout();
+      navigate("/login", { replace: true });
+    } catch {
+      window.alert(t("Não foi possível encerrar a sessão. Verifique sua conexão e tente novamente."));
+    }
   };
 
   return (

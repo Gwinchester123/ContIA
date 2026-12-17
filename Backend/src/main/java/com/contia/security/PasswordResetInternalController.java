@@ -19,12 +19,14 @@ import com.contia.security.PasswordResetService.RecoveryEmail;
 @RestController
 @RequestMapping("/api/internal/password-reset")
 public class PasswordResetInternalController {
+    private final Limites limites;
     private final PasswordResetService passwordResetService;
 
     @Value("${contia.internal-api-secret:}")
     private String expectedSecret;
 
-    public PasswordResetInternalController(PasswordResetService passwordResetService) {
+    public PasswordResetInternalController(PasswordResetService passwordResetService, Limites limites) {
+        this.limites = limites;
         this.passwordResetService = passwordResetService;
     }
 
@@ -32,6 +34,7 @@ public class PasswordResetInternalController {
     public ResponseEntity<RecoveryEmail> solicitar(@RequestHeader(value = "X-Internal-Api-Secret", required = false)
             String secret, @RequestBody RequestBodyEmail request) {
         validarSecret(secret);
+        limites.recuperacao(request.email());
         Optional<RecoveryEmail> recovery = passwordResetService.criarSolicitacao(request.email());
         return recovery.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.noContent().build());
     }
@@ -40,6 +43,7 @@ public class PasswordResetInternalController {
     public ResponseEntity<Void> confirmar(@RequestHeader(value = "X-Internal-Api-Secret", required = false)
             String secret, @RequestBody RequestBodyReset request) {
         validarSecret(secret);
+        limites.redefinicao();
         passwordResetService.redefinirSenha(request.token(), request.password());
         return ResponseEntity.noContent().build();
     }
