@@ -160,11 +160,13 @@ function DashboardLayout() {
           <Link className="mobile-brand" to="/dashboard" aria-label={t("Ir para a tela inicial")}>
             <Logo />
           </Link>
-          <ThemeToggle className="mobile-theme-toggle" />
         </div>
 
         <main className="main">
-          <div className="dashboard-topbar"><AccountMenu profile={profile} /></div>
+          <div className="dashboard-topbar">
+            <ThemeToggle className="topbar-theme-toggle" />
+            <AccountMenu profile={profile} />
+          </div>
           <DashboardPage>
             <Routes>
               <Route index element={isProprietario ? <Overview /> : <InicioFuncionario />} />

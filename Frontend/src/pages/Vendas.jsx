@@ -771,10 +771,15 @@ export default function Vendas({ somenteMinhas = false }) {
           <p>{t("Nenhuma venda encontrada.")}</p>
         ) : (
           <div className="table-wrapper">
-            <table className="responsive-table sales-table">
+            <table className={`responsive-table sales-table${proprietario ? " sales-table-owner" : ""}`}>
               <thead>
                 <tr>
-                  <th>{t("Itens")}</th>
+                  <th>
+                    <div className="sales-items-heading">
+                      <span>{t("Itens")}</span>
+                      <span>{t("Subtotal")}</span>
+                    </div>
+                  </th>
                   <th>{t("Total")}</th>
                   <th>{t("Data e horário")}</th>
                   <th>{t("Responsável")}</th>
@@ -785,6 +790,7 @@ export default function Vendas({ somenteMinhas = false }) {
                 {vendasFiltradas.map((venda) => (
                   <tr key={venda.id}>
                     <td data-label={t("Itens")}>
+                      <div className="sale-item-list-heading">{t("Subtotal")}</div>
                       <ul className="sale-item-list">
                         {itensDaVenda(venda).map((item, index) => (
                           <li key={item.id || `${venda.id}-${index}`}>
