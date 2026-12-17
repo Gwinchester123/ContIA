@@ -22,6 +22,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service
@@ -32,6 +34,9 @@ public class RelatorioFinanceiroService {
     private static final Set<String> CATEGORIAS_CUSTO_INSUMO =
             Set.of("ingredientes", "materiais", "insumos", "embalagens");
     private static final Locale PT_BR = Locale.forLanguageTag("pt-BR");
+    private static final Pattern GASTO_CATEGORIA = Pattern.compile("Os gastos com (.+) aumentaram mais de 10%", Pattern.CASE_INSENSITIVE);
+    private static final Pattern MARGEM = Pattern.compile("A margem de resultado (subiu|caiu) ([\\d,.]+) pontos percentuais", Pattern.CASE_INSENSITIVE);
+    private static final Pattern CONCENTRACAO = Pattern.compile("Avalie os gastos registrados em (.+), que concentrou ([\\d,.]+)%", Pattern.CASE_INSENSITIVE);
 
     private final VendaRepository vendaRepository;
     private final DespesaRepository despesaRepository;
@@ -100,12 +105,13 @@ public class RelatorioFinanceiroService {
 
         BigDecimal margemAtual = margem(periodo.resultado(), periodo.faturamento());
         BigDecimal margemAnterior = margem(anterior.resultado(), anterior.faturamento());
+        List<ObservacaoFinanceira> observacoes = montarObservacoes(alertas, recomendacoes);
         return new Analise(periodo.estabelecimento().getNome(), inicio, fim,
                 periodo.faturamento(), periodo.custosInsumos(), periodo.despesasOperacionais(),
                 periodo.totalDespesas(), periodo.resultado(), margemAtual,
                 agruparCategorias(periodo.despesas()), periodo.vendas().size(), periodo.despesas().size(),
                 diaExtremo(periodo.vendas(), inicio, fim, true), diaExtremo(periodo.vendas(), inicio, fim, false),
-                alertas, recomendacoes, anterior.faturamento(), anterior.custosInsumos(),
+                alertas, recomendacoes, observacoes, anterior.faturamento(), anterior.custosInsumos(),
                 anterior.despesasOperacionais(), anterior.totalDespesas(), anterior.resultado(),
                 margemAnterior, montarEvolucao(periodo.vendas(), periodo.despesas()),
                 !anterior.vendas().isEmpty() || !anterior.despesas().isEmpty());
@@ -113,10 +119,74 @@ public class RelatorioFinanceiroService {
 
     public byte[] gerarPdf(Long proprietarioId, Long estabelecimentoId, LocalDate inicio, LocalDate fim) {
         Dados periodo = carregar(proprietarioId, estabelecimentoId, inicio, fim);
+        long dias = ChronoUnit.DAYS.between(inicio, fim) + 1;
+        Dados anterior = carregar(proprietarioId, estabelecimentoId, inicio.minusDays(dias), inicio.minusDays(1));
+        Analise analise = montarAnalise(periodo, anterior, inicio, fim);
+        String mensagemSemObservacoes = periodo.vendas().size() + periodo.despesas().size() > 0 || analise.temComparacao()
+                ? "Nenhuma mudança relevante identificada nos dados registrados."
+                : "Ainda não há dados suficientes para recomendações.";
         RelatorioPdfRenderer.Resumo resumo = new RelatorioPdfRenderer.Resumo(
                 periodo.estabelecimento().getNome(), inicio, fim, periodo.faturamento(), periodo.totalDespesas(),
-                periodo.resultado(), agruparCategorias(periodo.despesas()));
+                periodo.resultado(), agruparCategorias(periodo.despesas()), analise.observacoes(),
+                mensagemSemObservacoes);
         return new RelatorioPdfRenderer().render(resumo, periodo.vendas(), periodo.despesas());
+    }
+
+    private List<ObservacaoFinanceira> montarObservacoes(List<String> alertas, List<String> recomendacoes) {
+        Map<String, ObservacaoFinanceira> unicas = new LinkedHashMap<>();
+        alertas.forEach(texto -> adicionarObservacao(unicas, texto, "alerta"));
+        recomendacoes.forEach(texto -> adicionarObservacao(unicas, texto, "recomendacao"));
+        return unicas.values().stream().limit(3).toList();
+    }
+
+    private void adicionarObservacao(Map<String, ObservacaoFinanceira> observacoes, String original, String origem) {
+        String texto = resumirObservacao(original);
+        boolean atencao = origem.equals("alerta") || texto.matches("(?i).*(caiu|aumentaram|concentra).*");
+        String tom = atencao ? "warning" : "positive";
+        observacoes.putIfAbsent(texto, new ObservacaoFinanceira(
+                texto, origem, tom, resumirImpacto(original, tom)));
+    }
+
+    private String resumirObservacao(String texto) {
+        Matcher gastoCategoria = GASTO_CATEGORIA.matcher(texto);
+        if (gastoCategoria.find()) return gastoCategoria.group(1) + " teve aumento acima de 10%.";
+        if (texto.matches("(?i).*vendas caíram mais de 10%.*")) return "Vendas caíram mais de 10% ante o período anterior.";
+        if (texto.matches("(?i).*despesas aumentaram mais de 10%.*")) return "Despesas aumentaram mais de 10% ante o período anterior.";
+        Matcher margem = MARGEM.matcher(texto);
+        if (margem.find()) return "Margem " + margem.group(1) + " " + margem.group(2) + " p.p.";
+        Matcher concentracao = CONCENTRACAO.matcher(texto);
+        if (concentracao.find()) return concentracao.group(1) + " concentra " + concentracao.group(2) + "% das despesas.";
+        if (texto.matches("(?i).*vendas registradas aumentaram.*")) return "Vendas acima do período anterior.";
+        return texto;
+    }
+
+    private String resumirImpacto(String texto, String tom) {
+        Matcher gastoCategoria = GASTO_CATEGORIA.matcher(texto);
+        if (gastoCategoria.find()) {
+            return "Os gastos desta categoria cresceram mais de 10% em relação ao período anterior; revise os lançamentos para identificar a causa.";
+        }
+        if (texto.matches("(?i).*vendas caíram mais de 10%.*")) {
+            return "O faturamento registrado recuou mais de 10% ante o período anterior; acompanhe as vendas e confira os lançamentos.";
+        }
+        if (texto.matches("(?i).*despesas aumentaram mais de 10%.*")) {
+            return "As despesas totais superaram em mais de 10% o período anterior; verifique os lançamentos que contribuíram para a alta.";
+        }
+        Matcher margem = MARGEM.matcher(texto);
+        if (margem.find()) {
+            return margem.group(1).equalsIgnoreCase("subiu")
+                    ? "A margem estimada melhorou " + margem.group(2) + " pontos percentuais em relação ao período anterior."
+                    : "A margem estimada diminuiu " + margem.group(2) + " pontos percentuais em relação ao período anterior.";
+        }
+        Matcher concentracao = CONCENTRACAO.matcher(texto);
+        if (concentracao.find()) {
+            return "Esta categoria representa " + concentracao.group(2) + "% das despesas registradas no período; acompanhe seu peso no total.";
+        }
+        if (texto.matches("(?i).*vendas registradas aumentaram.*")) {
+            return "O faturamento registrado cresceu em relação ao período anterior.";
+        }
+        return tom.equals("warning")
+                ? "Os registros indicam um ponto de atenção que merece acompanhamento."
+                : "Os registros indicam uma evolução favorável em relação ao período anterior.";
     }
 
     private Dados carregar(Long proprietarioId, Long estabelecimentoId, LocalDate inicio, LocalDate fim) {
@@ -218,7 +288,7 @@ public class RelatorioFinanceiroService {
             BigDecimal despesas, BigDecimal resultado, BigDecimal margemResultadoPercentual,
             Map<String, BigDecimal> categorias, int quantidadeVendas, int quantidadeDespesas,
             DiaFaturamento diaMaiorFaturamento, DiaFaturamento diaMenorFaturamento,
-            List<String> alertas, List<String> recomendacoes,
+            List<String> alertas, List<String> recomendacoes, List<ObservacaoFinanceira> observacoes,
             BigDecimal faturamentoAnterior, BigDecimal custosInsumosAnteriores,
             BigDecimal despesasOperacionaisAnteriores, BigDecimal despesasAnteriores,
             BigDecimal resultadoAnterior, BigDecimal margemResultadoAnteriorPercentual,
